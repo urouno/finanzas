@@ -12,7 +12,7 @@
  *
  * Va en la misma carpeta de GitHub que index.html.
  */
-var CACHE = 'finanzas-v5';
+var CACHE = 'finanzas-v6';
 var APP = ['./', './index.html'];
 var ESPERA_MS = 3000;
 
