@@ -619,6 +619,14 @@ body.en-registro #fab{display:none}
 .btn.chico{width:auto; flex:none; min-height:36px; padding:6px 14px; font-size:13.5px; border-radius:10px}
 .lnk{color:var(--marca); font-weight:600; font-size:13px; padding:4px 0}
 .nota .lnk{font-size:inherit; padding:0; text-decoration:underline}
+/* el dedo necesita 44 px: crece el área que responde, no el dibujo */
+.ok,#sync,.sec button,.ver,.lnk,.btn.chico,.mesnav button,.pk,summary{position:relative}
+.ok::after,#sync::after,.cierra::after,.sec button::after,.ver::after,.lnk::after,.btn.chico::after,.mesnav button::after,.pk::after,summary::before{content:''; position:absolute; top:50%; left:50%; width:max(100%,44px); height:max(100%,44px); transform:translate(-50%,-50%)}
+.seg button{min-height:44px} .frec{padding:4px 0; margin:-4px -2px 6px 0} /* la fila de fichas se desliza: el área ampliada debe caber adentro */
+/* preguntas antes de lo que no tiene regreso */
+.preg{margin:8px 0 0; font-size:15.5px; line-height:1.5} .preg+.btns{grid-template-columns:1fr minmax(max-content,1fr)} .preg+.btns .btn{text-align:center} .btn.pel.riesgo{background:var(--neg-s); min-height:48px}
+#hoja.sobre{z-index:35} #hoja .panel:focus{outline:0}
+.toque :focus-visible:not(input,select,textarea){outline:0} /* el contorno del foco es para el teclado, no para el dedo */
 .dato span small{display:block; font-size:12px; color:var(--gris); font-weight:400; margin-top:1px}
 .nota.legal{text-align:center; margin:18px 8px 0}
 .sec small{font:500 12px var(--txt); color:var(--gris); margin-left:6px}
@@ -805,7 +813,7 @@ body.en-registro #fab{display:none}
   </nav>
   <button id="fab" data-a="ir" data-v="registrar" aria-label="Registrar movimiento"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="fab-t">Registrar</span></button>
 </div>
-<div id="hoja" hidden><div class="fondo"></div><section class="panel" role="dialog" aria-modal="true"><div class="asa"></div><div id="hojaC"></div></section></div>
+<div id="hoja" hidden><div class="fondo"></div><section class="panel" role="dialog" aria-modal="true" tabindex="-1"><div class="asa"></div><div id="hojaC"></div></section></div>
 <div id="acceso" hidden><div class="caja fco">
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="64" height="64" aria-hidden="true" style="display:block;border-radius:15px;margin:0 0 14px;box-shadow:0 0 0 1px var(--linea)"><defs><filter id="lg-sh" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="2" stdDeviation="2.4" flood-color="#022C22" flood-opacity=".25"/></filter> <linearGradient id="lg-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34D399"/><stop offset="1" stop-color="#047857"/></linearGradient> <linearGradient id="lg-o" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FDE68A"/><stop offset="1" stop-color="#F59E0B"/></linearGradient> <linearGradient id="lg-w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#ECF1EE"/></linearGradient> <linearGradient id="lg-hl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><rect width="100" height="100" fill="url(#lg-w)"/><g transform="translate(-2,4)"><g filter="url(#lg-sh)"><path d="M23 68 L40 51 L52 61 L71 38" fill="none" stroke="url(#lg-g)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/> <path d="M23 68 L40 51 L52 61 L71 38" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" transform="translate(0,-2)"/> <circle cx="73" cy="33" r="13" fill="url(#lg-o)"/><circle cx="73" cy="33" r="13" fill="url(#lg-hl)"/><circle cx="73" cy="33" r="10.2" fill="none" stroke="#B45309" stroke-opacity=".3" stroke-width="1.4"/><text x="73" y="38.6" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="16" fill="#92400E">$</text></g></g></svg>  
   <h1>Finanzas</h1>
@@ -2159,6 +2167,7 @@ if (typeof module !== 'undefined') module.exports = M;
   function migrar() { var c = M.migrarCategorias(); if (c && c.length) setTimeout(function () { toast('Categorías reorganizadas: revisa Cuentas › Categorías'); }, 400); }
   function sincronizar() {
     if (!cfg.url || red.activo) return;
+    if (red.pausa) { programarSync(1000); return; } // hay una pregunta abierta sobre esta hoja: se intenta después
     red.activo = true; pintaSync();
     enVuelo = cola; cola = [];
     var lote = enVuelo;
@@ -2710,7 +2719,7 @@ if (typeof module !== 'undefined') module.exports = M;
     if (f.est !== 'confirmado') { act.push({ planeado: 'planeados', no_realizado: 'no realizados', todos: 'todos los estados' }[f.est]); nf++; }
     if (f.cta) { act.push(nomId(f.cta)); nf++; } if (f.cat) { act.push(f.cat === '__sin' ? 'sin categoría' : esc(f.cat)); nf++; }
     H += '<div class="mesnav"><button data-a="mes" data-d="-1" aria-label="Mes anterior">' + ICO_IZQ + '</button><b>' + mesNom(f.mes) + '</b><button data-a="mes" data-d="1" aria-label="Mes siguiente">' + ICO_DER + '</button></div>' +
-      '<div class="busca">' + ico('search') + '<input id="busca" type="search" placeholder="Buscar concepto, categoría o monto" value="' + esc(f.q) + '" autocomplete="off"></div>' +
+      '<div class="busca">' + ico('search') + '<input id="busca" type="search" aria-label="Buscar movimientos" placeholder="Buscar concepto, categoría o monto" value="' + esc(f.q) + '" autocomplete="off"></div>' +
       '<details class="filt" data-k="filt"' + (f.fab ? ' open' : '') + '><summary><span>' + (nf ? 'Filtros: ' + act.join(', ') : 'Filtrar por tipo, cuenta o categoría') + '</span></summary><div class="filtros">' +
       '<select data-c="ftip" aria-label="Tipo">' + optL(TIPOM, f.tipo) + '</select>' +
       '<select data-c="fest" aria-label="Estado">' + optL([['confirmado', 'Ya ocurrieron'], ['planeado', 'Planeados'], ['no_realizado', 'No realizados'], ['todos', 'Todos los estados']], f.est) + '</select>' +
@@ -3100,8 +3109,46 @@ if (typeof module !== 'undefined') module.exports = M;
   }
 
   /* ---------- hojas ---------- */
-  function abrir(html) { $('#hojaC').innerHTML = html; $('#hoja').hidden = false; $('#hoja .panel').scrollTop = 0; document.body.style.overflow = 'hidden'; }
-  function cerrar() { $('#hoja').hidden = true; $('#hojaC').innerHTML = ''; document.body.style.overflow = ''; ui.borrH = null; }
+  var tocado = null, vuelta = null, preg = null; // último botón usado, el último que no es de una ventana (ahí regresa el teclado) y la pregunta abierta
+  function abrir(html) {
+    $('#hojaC').innerHTML = html; $('#hoja').hidden = false; $('#hoja .panel').scrollTop = 0; document.body.style.overflow = 'hidden';
+    entraHoja(); $('#hoja .panel').focus({ preventScroll: true });
+  }
+  function entraHoja() { // lo de atrás queda fuera del teclado y del lector de pantalla; la ventana se llama como su título
+    var t = $('#hojaC h2'), sobre = !!preg && !$('#acceso').hidden;
+    if (t) { t.id = 'hojaT'; $('#hoja .panel').setAttribute('aria-labelledby', 'hojaT'); }
+    $('#hoja').classList.toggle('sobre', sobre); $('#app').inert = true; $('#acceso').inert = sobre;
+  }
+  function cerrar() {
+    var h = $('#hoja'), abierta = !h.hidden, q = preg;
+    preg = null; h.hidden = true; $('#hojaC').innerHTML = ''; document.body.style.overflow = ''; ui.borrH = null;
+    $('#app').inert = false; $('#acceso').inert = false;
+    if (abierta) enfoca(vuelta);
+    if (q && q.no) q.no();
+  }
+  function salir() { // la X, «Cancelar», tocar fuera y Escape: de una pregunta se regresa a la ventana que había
+    if (!preg || !preg.antes) { cerrar(); return; }
+    var q = preg; reponHoja(q.antes); if (q.no) q.no();
+  }
+  function enfoca(el) { // si la pantalla se redibujó, busca el botón con los mismos datos
+    if (el && !el.isConnected) el = $('#vista ' + [].map.call(el.attributes, function (a) { return a.name.indexOf('data-') ? '' : '[' + a.name + '="' + CSS.escape(a.value) + '"]'; }).join(''));
+    if (el) el.focus({ preventScroll: true });
+  }
+  // Pregunta solo antes de lo que no tiene regreso: o = { titulo, texto, boton, riesgo, sigue }.
+  // Cancelar devuelve la ventana que había, con lo escrito; con «sigue», al aceptar también se queda abierta.
+  function preguntar(o, si, no) {
+    var c = $('#hojaC'), antes = null;
+    if (!$('#hoja').hidden) {
+      antes = { nodos: document.createDocumentFragment(), y: $('#hoja .panel').scrollTop, borrH: ui.borrH, boton: c.contains(tocado) ? tocado : document.activeElement };
+      while (c.firstChild) antes.nodos.appendChild(c.firstChild);
+    }
+    preg = { si: si, no: no, sigue: o.sigue, antes: antes, t: Date.now() };
+    abrir(CIERRA + '<h2>' + esc(o.titulo) + '</h2><p class="preg">' + esc(o.texto) + '</p><div class="btns dos"><button class="btn sec2" data-a="cerrar">Cancelar</button><button class="btn' + (o.riesgo ? ' pel riesgo' : '') + '" data-a="preguntaSi">' + esc(o.boton) + '</button></div>');
+  }
+  function reponHoja(a) {
+    var c = $('#hojaC'), p = $('#hoja .panel'); preg = null; c.innerHTML = ''; c.appendChild(a.nodos); ui.borrH = a.borrH;
+    entraHoja(); p.scrollTop = a.y; p.focus({ preventScroll: true }); enfoca(a.boton);
+  }
   function hojaMov(id) {
     var m = M.mov(id); if (!m) return;
     var base = borrDeMov(m), bh = ui.borrHs[id], vuelve = bh && bh.base === JSON.stringify(base);
@@ -3326,8 +3373,8 @@ if (typeof module !== 'undefined') module.exports = M;
     var H = CIERRA + '<h2>Categorías</h2><p class="sub">Al renombrar, mover o borrar una categoría se actualizan tus movimientos: no se pierde ningún registro.</p>' +
       '<div class="seg" role="tablist">' + GCAT.map(function (g) { return '<button type="button" role="tab" data-a="catTab" data-v="' + g[0] + '" class="' + (k === g[0] ? 'on' : '') + '">' + g[1] + '</button>'; }).join('') + '</div>' +
       '<div class="lista">' + l.map(function (c) { return filaCat(k, c) + (k === 'cat_gasto' ? M.hijasCat(c).map(function (h) { return filaCat(k, h, true); }).join('') : ''); }).join('') + '</div>' +
-      '<h3>Agregar</h3><div class="fca" data-k="' + k + '"><div class="rws"><div class="rw"><span class="rw-l">Nombre</span><div><input name="nombre" type="text" placeholder="Nueva categoría" autocomplete="off"></div></div>' +
-      (k === 'cat_gasto' ? '<div class="rw"><span class="rw-l">Dentro de</span><div><select name="padre"><option value="">Ninguna (principal)</option>' + l.map(function (c) { return '<option>' + esc(c) + '</option>'; }).join('') + '</select></div></div>' : '') +
+      '<h3>Agregar</h3><div class="fca" data-k="' + k + '"><div class="rws"><div class="rw"><span class="rw-l">Nombre</span><div><input name="nombre" type="text" aria-label="Nombre de la categoría" placeholder="Nueva categoría" autocomplete="off"></div></div>' +
+      (k === 'cat_gasto' ? '<div class="rw"><span class="rw-l">Dentro de</span><div><select name="padre" aria-label="Dentro de"><option value="">Ninguna (principal)</option>' + l.map(function (c) { return '<option>' + esc(c) + '</option>'; }).join('') + '</select></div></div>' : '') +
       '</div><div class="btns"><button class="btn sec2" data-a="catAdd">Agregar</button></div></div>' +
       (k === 'cat_gasto' ? '<p class="nota">Usa subcategorías solo si te sirve separar, como súper y restaurantes dentro de Alimentos. Presupuestos y gráficas las suman a su categoría.</p><p class="nota">El ahorro no es un gasto: pasar dinero a tu cuenta de ahorro regístralo como Transferir, así no se cuenta dos veces.</p>' : '');
     abrir(H);
@@ -3337,12 +3384,12 @@ if (typeof module !== 'undefined') module.exports = M;
     var tipo = key.slice(4), dest = '<option value="">Sin categoría</option>' + optsCat(tipo, sub ? M.padreCat(c) : '').replace(new RegExp('<option value="' + esc(c).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '"[^>]*>[^<]*</option>'), '');
     hijas.forEach(function (h) { dest = dest.replace(new RegExp('<option value="' + esc(h).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '"[^>]*>[^<]*</option>'), ''); });
     var H = '<button class="atras" data-a="categorias">' + ICO_IZQ + 'Categorías</button>' + CIERRA + '<h2>' + esc(c) + '</h2><p class="sub">' + (sub ? 'Subcategoría de ' + esc(M.padreCat(c)) : NOMK[key]) + ' · ' + u.movs + ' movimiento' + (u.movs === 1 ? '' : 's') + (hijas.length ? ' · ' + hijas.length + ' subcategoría' + (hijas.length > 1 ? 's' : '') : '') + '</p>' +
-      '<div class="fce" data-k="' + key + '" data-v="' + esc(c) + '"><div class="rws"><div class="rw"><span class="rw-l">Nombre</span><div><input name="nombre" type="text" value="' + esc(c) + '" autocomplete="off"></div></div>' +
-      (gasto ? '<div class="rw"><span class="rw-l">Dentro de</span><div><select name="padre"' + (hijas.length ? ' disabled' : '') + '><option value="">Ninguna (principal)</option>' + S.ajustes.cat_gasto.filter(function (x) { return x !== c; }).map(function (x) { return '<option' + (x === M.padreCat(c) && sub ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select></div></div>' : '') +
+      '<div class="fce" data-k="' + key + '" data-v="' + esc(c) + '"><div class="rws"><div class="rw"><span class="rw-l">Nombre</span><div><input name="nombre" type="text" aria-label="Nombre de la categoría" value="' + esc(c) + '" autocomplete="off"></div></div>' +
+      (gasto ? '<div class="rw"><span class="rw-l">Dentro de</span><div><select name="padre" aria-label="Dentro de"' + (hijas.length ? ' disabled' : '') + '><option value="">Ninguna (principal)</option>' + S.ajustes.cat_gasto.filter(function (x) { return x !== c; }).map(function (x) { return '<option' + (x === M.padreCat(c) && sub ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select></div></div>' : '') +
       '</div>' + (hijas.length ? '<p class="nota" style="margin-top:-4px">Tiene subcategorías, así que se queda como principal.</p>' : '') +
       '<div class="btns"><button class="btn" data-a="catGuardar">Guardar cambios</button></div>' +
       '<div class="btns dos" style="margin-top:8px"><button class="btn sec2" data-a="catOrden" data-d="-1">' + ico('up') + ' Subir</button><button class="btn sec2" data-a="catOrden" data-d="1">' + ico('down') + ' Bajar</button></div>' +
-      '<h3>Eliminar</h3>' + (n ? '<div class="rws"><div class="rw"><span class="rw-l">Pasar sus ' + n + ' registros a</span><div><select name="destino">' + dest + '</select></div></div></div>' : '<p class="nota">No tiene registros.</p>') +
+      '<h3>Eliminar</h3>' + (n ? '<div class="rws"><div class="rw"><span class="rw-l">Pasar sus ' + n + ' registros a</span><div><select name="destino" aria-label="Pasar sus registros a">' + dest + '</select></div></div></div>' : '<p class="nota">No tiene registros.</p>') +
       (hijas.length ? '<p class="nota">Sus subcategorías (' + hijas.map(esc).join(', ') + ') también se eliminan y sus movimientos pasan al mismo destino.</p>' : '') +
       (gasto && !sub && u.pres ? '<p class="nota">Su presupuesto deja de aplicar desde este mes; los meses anteriores lo conservan.</p>' : '') +
       '<button class="btn pel" data-a="catBorrar">Eliminar categoría</button></div>';
@@ -3394,7 +3441,7 @@ if (typeof module !== 'undefined') module.exports = M;
   }
   function hojaRespaldo() {
     abrir(CIERRA + '<h2>Respaldo</h2><p class="sub">Un archivo JSON con cuentas, movimientos, fijos y ajustes.</p><div class="btns"><button class="btn sec2" data-a="descargar">Descargar respaldo</button></div>' +
-      '<h3>Cargar un archivo</h3><p class="nota">Sirve para restaurar un respaldo o para cargar <b>carga_inicial.json</b>. Reemplaza todo lo que hay' + (cfg.url ? ' en la app y en tu hoja de Google.' : ' en este dispositivo.') + '</p><input type="file" id="archivo" accept=".json,application/json">');
+      '<h3>Cargar un archivo</h3><p class="nota">Sirve para restaurar un respaldo o para cargar <b>carga_inicial.json</b>. Reemplaza todo lo que hay' + (cfg.url ? ' en la app y en tu hoja de Google.' : ' en este dispositivo.') + '</p><input type="file" id="archivo" aria-label="Archivo de respaldo" accept=".json,application/json">');
   }
   function paquete() { return { cuentas: S.cuentas, movimientos: S.movs, fijos: S.fijos, presupuestos: S.presupuestos, ajustes: S.ajustes }; }
   function cargarDatos(d) {
@@ -3423,14 +3470,21 @@ if (typeof module !== 'undefined') module.exports = M;
     api(null).then(function (d) {
       if (!d.ok) throw new Error(d.error || 'formato');
       var hayRemoto = (d.cuentas || []).length > 0;
-      if (hayRemoto && hayLocal && !confirm('Tu hoja ya tiene datos. Se usarán los de la hoja y se reemplazará lo guardado en este dispositivo. ¿Continuar?')) throw new Error('cancelado');
-      cfg.modo = 'nube'; cola = []; enVuelo = [];
-      if (!hayRemoto && hayLocal) return api({ accion: 'reemplazar', datos: paquete() }).then(function (d2) { if (!d2.ok) throw new Error(d2.error); return d2; });
-      return d;
+      function sigue() {
+        cfg.modo = 'nube'; cola = []; enVuelo = [];
+        if (!hayRemoto && hayLocal) return api({ accion: 'reemplazar', datos: paquete() }).then(function (d2) { if (!d2.ok) throw new Error(d2.error); return d2; });
+        return d;
+      }
+      if (!hayRemoto || !hayLocal) return sigue();
+      red.pausa = true; // nada se sincroniza con la hoja nueva mientras no contestes
+      return new Promise(function (si, no) {
+        preguntar({ titulo: 'Usar los datos de tu hoja', texto: 'Tu hoja ya tiene datos. Lo guardado en este dispositivo se reemplaza y solo se recupera con un respaldo.', boton: 'Usar la hoja', riesgo: true, sigue: true },
+          function () { red.pausa = false; si(sigue()); }, function () { red.pausa = false; no(new Error('cancelado')); });
+      });
     }).then(function (d) {
       pon(LS.cfg, cfg); red.error = ''; red.ultimo = Date.now(); recibir(d);
       btn.disabled = false; btn.textContent = 'Conectar'; $('#acceso').hidden = true; cerrar(); ui.vista = 'inicio'; pintar(); toast('Conectada a tu hoja'); programarSync(0);
-    }).catch(function (e) { falla(e.message === 'cancelado' ? '' : textoError(e.message)); });
+    }).catch(function (e) { falla(e.message === 'cancelado' ? '' : textoError(e.message)); if (e.message === 'cancelado') enfoca(btn); });
   }
 
   /* ===================== PLAN FINANCIERO ===================== */
@@ -3778,7 +3832,8 @@ if (typeof module !== 'undefined') module.exports = M;
       html = '<div class="tarj"><h2>No se pudo mostrar esta pantalla</h2><p class="nota">Tus datos siguen guardados en este dispositivo. Prueba otra pantalla o descarga un respaldo desde Cuentas › Respaldo.</p><p class="nota num">' + esc(e && e.message || e) + '</p>' +
         '<div class="btns"><button class="btn sec2" data-a="ir" data-v="' + (ui.vista === 'cuentas' ? 'inicio' : 'cuentas') + '">Ir a ' + (ui.vista === 'cuentas' ? 'Inicio' : 'Cuentas') + '</button></div></div>';
     }
-    $('#vista').innerHTML = html;
+    var fo = document.activeElement; if (!fo || !fo.dataset || !fo.dataset.a || !$('#vista').contains(fo)) fo = null;
+    $('#vista').innerHTML = html; if (fo) enfoca(fo);
     pintaSync(); despejaEjes();
     document.querySelectorAll('#vista .chips').forEach(function (c) { // que el filtro activo quede a la vista
       var on = c.querySelector('.chip.on'); if (on && (on.offsetLeft + on.offsetWidth > c.clientWidth + c.scrollLeft || on.offsetLeft < c.scrollLeft)) c.scrollLeft = Math.max(0, on.offsetLeft - 40);
@@ -3846,8 +3901,9 @@ if (typeof module !== 'undefined') module.exports = M;
     rd.onload = function () {
       var d; try { d = JSON.parse(rd.result); } catch (e) { toast('El archivo no es un JSON válido'); return; }
       if (!d || !Array.isArray(d.cuentas)) { toast('El archivo no tiene el formato de la app'); return; }
-      if (S.cuentas.length && !confirm('Se reemplazará todo lo que hay ahora con el contenido del archivo. ¿Continuar?')) { inp.value = ''; return; }
-      cargarDatos(d);
+      if (!S.cuentas.length) { cargarDatos(d); return; }
+      preguntar({ titulo: 'Reemplazar tus datos', texto: 'Todo lo que hay ahora' + (cfg.url ? ' en la app y en tu hoja de Google' : '') + ' se cambia por el contenido del archivo. Solo se recupera con otro respaldo.', boton: 'Reemplazar datos', riesgo: true },
+        function () { cargarDatos(d); }, function () { inp.value = ''; });
     };
     rd.readAsText(f);
   }
@@ -3922,7 +3978,10 @@ if (typeof module !== 'undefined') module.exports = M;
       cerrar(); aplicar(function () { M.guardarMeta(b); }, nueva ? 'Meta creada' : 'Meta actualizada');
       if (nueva && ui.vista === 'plan') { ui.plan.tab = 'metas'; pintar(); }
     },
-    eliminarMeta: function (el) { var id = el.dataset.id; if (!confirm('¿Eliminar esta meta? Tu plan se recalcula sin ella.')) return; cerrar(); aplicar(function () { M.eliminarMeta(id); }, 'Meta eliminada'); },
+    eliminarMeta: function (el) {
+      var id = el.dataset.id, m = M.metas().filter(function (x) { return x.id === id; })[0]; if (!m) return;
+      preguntar({ titulo: 'Eliminar meta', texto: 'Tu plan se recalcula sin «' + m.nombre + '». No se puede deshacer.', boton: 'Eliminar meta', riesgo: true }, function () { aplicar(function () { M.eliminarMeta(id); }, 'Meta eliminada'); });
+    },
     metaLograda: function (el) { var m = M.metas().filter(function (x) { return x.id === el.dataset.id; })[0]; if (!m) return; m.lograda = !m.lograda; cerrar(); aplicar(function () { M.guardarMeta(m); }, m.lograda ? '¡Felicidades por tu meta!' : 'Meta reactivada'); },
     aporteMeta: function (el) {
       var root = el.closest('.fap'), f = leerForm(root), n = num(f.monto), m = M.metas().filter(function (x) { return x.id === root.dataset.id; })[0];
@@ -3931,7 +3990,12 @@ if (typeof module !== 'undefined') module.exports = M;
       var listo = m.ahorrado >= M.objetivoMeta(m) - 0.5;
       aplicar(function () { M.guardarMeta(m); }, listo ? '¡Llegaste a tu meta!' : 'Ahorro actualizado'); hojaMetaDet(m.id);
     },
-    cerrar: cerrar,
+    cerrar: salir,
+    preguntaSi: function () {
+      var q = preg; if (!q || Date.now() - q.t < 400) return; // un doble toque en «Eliminar» no debe contestar la pregunta
+      preg = null; if (q.sigue && q.antes) reponHoja(q.antes); else cerrar();
+      q.si();
+    },
     mov: function (el) { hojaMov(el.dataset.id); },
     confirmar: function (el) { hojaConfirmar(el.dataset.id); },
     confirmarOk: function (el) {
@@ -3980,10 +4044,9 @@ if (typeof module !== 'undefined') module.exports = M;
     },
     eliminarMov: function (el) {
       var id = el.dataset.id, m = M.mov(id); if (!m) return;
-      if (M.esCompraMeses(m) && !confirm('Se elimina la compra y sus mensualidades futuras. ¿Continuar?')) return;
       var copia = JSON.parse(JSON.stringify(m)), nombre = (m.concepto || m.categoria || 'Movimiento') + ', ' + din(m.monto);
+      if (M.esCompraMeses(m)) return preguntar({ titulo: 'Eliminar compra', texto: 'Se borra «' + (m.concepto || m.categoria || 'Movimiento') + '», de ' + din(m.monto) + ', con sus mensualidades futuras. No se puede deshacer.', boton: 'Eliminar compra', riesgo: true }, function () { aplicar(function () { M.eliminarMov(id); }, 'Se eliminó ' + nombre); });
       cerrar(); aplicar(function () { M.eliminarMov(id); });
-      if (M.esCompraMeses(copia)) return toast('Se eliminó ' + nombre);
       toast((M.mov(id) ? 'No realizado: ' : 'Se quitó ') + nombre, 'Deshacer', function () { aplicar(function () { M.guardarMov(copia); }, 'Recuperado: ' + nombre); });
     },
     cuenta: function (el) { hojaCuenta(el.dataset.id); },
@@ -4009,9 +4072,11 @@ if (typeof module !== 'undefined') module.exports = M;
       cerrar(); aplicar(function () { M.guardarCuenta(c); }, id ? 'Cuenta actualizada' : 'Cuenta dada de alta');
     },
     bajaCuenta: function (el) {
-      var id = el.dataset.id;
-      if (!confirm('Si la cuenta tiene movimientos se archiva y conserva su historial; si no, se elimina. ¿Continuar?')) return;
-      cerrar(); var r; aplicar(function () { r = M.eliminarCuenta(id); }); toast(r === 'archivada' ? 'Cuenta archivada: su historial se conserva' : 'Cuenta eliminada');
+      var id = el.dataset.id, c = M.cta(id); if (!c) return;
+      var usa = S.movs.some(function (m) { return (m.origen === id || m.destino === id) && !(m.fuente === 'auto' && m.estado === 'planeado'); }); // la misma regla que usa M.eliminarCuenta
+      preguntar(usa ? { titulo: 'Archivar cuenta', texto: '«' + c.nombre + '» tiene movimientos: se guarda su historial y deja de aparecer al registrar. Puedes reactivarla después.', boton: 'Archivar cuenta' }
+        : { titulo: 'Eliminar cuenta', texto: '«' + c.nombre + '» no tiene movimientos, así que se borra por completo. No se puede deshacer.', boton: 'Eliminar cuenta', riesgo: true },
+        function () { var r; aplicar(function () { r = M.eliminarCuenta(id); }); toast(r === 'archivada' ? 'Cuenta archivada: su historial se conserva' : 'Cuenta eliminada'); });
     },
     reactivar: function (el) { var c = JSON.parse(JSON.stringify(M.cta(el.dataset.id))); c.archivada = false; cerrar(); aplicar(function () { M.guardarCuenta(c); }, 'Cuenta reactivada'); },
     saldoManual: function (el) {
@@ -4032,7 +4097,10 @@ if (typeof module !== 'undefined') module.exports = M;
       var o = { id: id || 'f-' + (slug(concepto) || 'fijo') + '-' + Math.random().toString(36).slice(2, 5), concepto: concepto, tipo: root.dataset.tipo, cuenta: f.cuenta, categoria: f.categoria, monto: r2(monto), frecuencia: f.frecuencia, dias: dias, mes: f.frecuencia === 'anual' ? +f.mes : '', desde: f.desde, hasta: f.hasta, aproximado: f.aproximado, activa: f.activa, notas: prev ? prev.notas : '' };
       aplicar(function () { M.guardarFijo(o); }, 'Fijo guardado'); hojaFijos();
     },
-    eliminarFijo: function (el) { var id = el.dataset.id; if (!confirm('Se elimina el fijo y sus movimientos futuros pendientes. El historial se conserva. ¿Continuar?')) return; aplicar(function () { M.eliminarFijo(id); }, 'Fijo eliminado'); hojaFijos(); },
+    eliminarFijo: function (el) {
+      var id = el.dataset.id, f = S.fijos.find(function (x) { return x.id === id; }); if (!f) return;
+      preguntar({ titulo: 'Eliminar fijo', texto: 'Se borra «' + f.concepto + '» con sus movimientos futuros pendientes. El historial se conserva. No se puede deshacer.', boton: 'Eliminar fijo', riesgo: true, sigue: true }, function () { aplicar(function () { M.eliminarFijo(id); }, 'Fijo eliminado'); hojaFijos(); });
+    },
     presupuestos: function () { ui.vista = 'plan'; ui.plan.tab = 'pres'; cerrar(); pintar(); window.scrollTo(0, 0); },
     presMes: function (el) { ui.pres.mes = M.addMonths(ui.pres.mes + '-01', +el.dataset.d, 1).slice(0, 7); pintar(); },
     presEditar: function () { hojaPresupuestos(ui.pres.mes); },
@@ -4066,8 +4134,7 @@ if (typeof module !== 'undefined') module.exports = M;
     },
     presCatQuitar: function (el) {
       var root = el.closest('.fpc'), cat = root.dataset.cat, ym = root.dataset.ym, m = {}; m[cat] = 0;
-      if (!confirm('El tope deja de aplicar desde ' + mesNom(ym) + '. Los meses anteriores lo conservan. ¿Continuar?')) return;
-      cerrar(); aplicar(function () { M.guardarPresupuestos(ym, m, false); }, 'Tope quitado');
+      preguntar({ titulo: 'Quitar tope', texto: nomCat(cat) + ' se queda sin tope desde ' + mesNom(ym) + '. Los meses anteriores lo conservan.', boton: 'Quitar tope' }, function () { aplicar(function () { M.guardarPresupuestos(ym, m, false); }, 'Tope quitado'); });
     },
     verCat: function (el) { var v = el.dataset.v; ui.movs.tab = 'hist'; ui.movs.cat = v; ui.movs.tipo = ''; ui.movs.est = 'todos'; ui.movs.q = ''; ui.movs.cta = ''; if (el.dataset.ym) ui.movs.mes = el.dataset.ym; ui.vista = 'movs'; cerrar(); pintar(); window.scrollTo(0, 0); },
     categorias: hojaCategorias,
@@ -4087,16 +4154,19 @@ if (typeof module !== 'undefined') module.exports = M;
       if (v.indexOf('>') >= 0) return toast('El nombre no puede llevar el signo >.');
       if (v !== c && M.catExiste(v, c)) return toast('Ya existe una categoría con ese nombre.');
       var mueve = k === 'cat_gasto' && padre !== null && !root.querySelector('[name=padre]').disabled && padre !== (M.esSubcat(c) ? M.padreCat(c) : '');
-      if (mueve && !M.esSubcat(c) && padre && M.topesMes(M.hoy().slice(0, 7))[c] && !confirm('Las subcategorías no llevan tope propio: su presupuesto deja de aplicar desde este mes y su gasto se suma a ' + padre + '. ¿Continuar?')) return;
-      aplicar(function () { if (v !== c) n = M.renombrarCat(k, c, v); if (mueve) ok = M.moverCat(v, padre); }, '');
-      toast(!ok ? 'No se pudo mover' : v !== c ? 'Categoría renombrada' + (n ? ': se actualizaron ' + n + ' movimientos' : '') : 'Categoría actualizada');
-      hojaCategorias();
+      function guarda() {
+        aplicar(function () { if (v !== c) n = M.renombrarCat(k, c, v); if (mueve) ok = M.moverCat(v, padre); }, '');
+        toast(!ok ? 'No se pudo mover' : v !== c ? 'Categoría renombrada' + (n ? ': se actualizaron ' + n + ' movimientos' : '') : 'Categoría actualizada');
+        hojaCategorias();
+      }
+      if (mueve && !M.esSubcat(c) && padre && M.topesMes(M.hoy().slice(0, 7))[c]) preguntar({ titulo: 'Mover categoría', texto: 'Las subcategorías no llevan tope propio: el de ' + c + ' deja de aplicar desde este mes y su gasto se suma a ' + padre + '.', boton: 'Mover categoría', sigue: true }, guarda);
+      else guarda();
     },
     catOrden: function (el) { var root = el.closest('.fce'); aplicar(function () { M.ordenarCat(root.dataset.k, root.dataset.v, +el.dataset.d); }); hojaCategorias(); },
     catBorrar: function (el) {
       var root = el.closest('.fce'), k = root.dataset.k, c = root.dataset.v, f = leerForm(root), d = f.destino || '', u = M.usoCat(k, c, true), n = u.movs + u.fijos;
-      if (!confirm('Se elimina «' + c + '».' + (n ? ' Sus ' + n + ' registros pasan a «' + (d || 'Sin categoría') + '».' : '') + ' ¿Continuar?')) return;
-      aplicar(function () { M.borrarCat(k, c, d); }, 'Categoría eliminada'); hojaCategorias();
+      preguntar({ titulo: 'Eliminar categoría', texto: (n > 1 ? 'Los ' + n + ' registros de «' + c + '» pasan' : n ? 'El registro de «' + c + '» pasa' : 'Se borra «' + c + '», que no tiene registros') + (n ? ' a «' + (d || 'Sin categoría') + '»' : '') + '. No se puede deshacer.', boton: 'Eliminar categoría', riesgo: true, sigue: true },
+        function () { aplicar(function () { M.borrarCat(k, c, d); }, 'Categoría eliminada'); hojaCategorias(); });
     },
     catR: function (el) {
       var rw = el.closest('.rw'), sel = rw.querySelector('select[name=categoria]'), ya = el.classList.contains('on');
@@ -4131,8 +4201,9 @@ if (typeof module !== 'undefined') module.exports = M;
         .catch(function (e) { el.disabled = false; toast(textoError(e.message)); });
     },
     desconectar: function () {
-      if (!confirm('Se borra la copia guardada en este dispositivo. Tu hoja de Google no se toca. ¿Continuar?')) return;
-      localStorage.removeItem(LS.est); localStorage.removeItem(LS.cola); localStorage.removeItem(LS.cfg); location.reload();
+      var n = cola.length + enVuelo.length;
+      preguntar({ titulo: 'Desconectar', texto: 'Se borra la copia guardada en este dispositivo. Tu hoja de Google no se toca.' + (n ? ' Tienes ' + n + (n > 1 ? ' cambios sin subir, que se pierden.' : ' cambio sin subir, que se pierde.') : ''), boton: 'Desconectar', riesgo: true },
+        function () { for (var k in LS) localStorage.removeItem(LS[k]); location.reload(); });
     },
     respaldo: hojaRespaldo,
     descargar: function () {
@@ -4153,11 +4224,13 @@ if (typeof module !== 'undefined') module.exports = M;
       setTimeout(function () { if (dt.classList.contains('mesg')) ui.pagos.ab[dt.dataset.k] = dt.open; else if (dt.dataset.k === 'filt') ui.movs.fab = dt.open; else if (dt.dataset.k === 'anf') ui.an.fab = dt.open; }, 0);
     }
     var el = e.target.closest ? e.target.closest('[data-a]') : null;
-    if (!el) { if (e.target.classList && e.target.classList.contains('fondo')) cerrar(); return; }
-    var fn = acc[el.dataset.a]; if (fn) { e.preventDefault(); fn(el, e); }
+    if (!el) { if (e.target.classList && e.target.classList.contains('fondo')) salir(); return; }
+    var fn = acc[el.dataset.a]; if (fn) { e.preventDefault(); tocado = el; if (!$('#hoja').contains(el)) vuelta = el; fn(el, e); }
   });
+  document.addEventListener('pointerdown', function () { document.documentElement.classList.add('toque'); }, true);
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && !$('#hoja').hidden) cerrar();
+    document.documentElement.classList.remove('toque');
+    if (e.key === 'Escape' && !$('#hoja').hidden) salir();
     if ((e.key === 'Enter' || e.key === ' ') && e.target.getAttribute && e.target.getAttribute('role') === 'button') { e.preventDefault(); e.target.click(); }
   });
   document.addEventListener('input', function (e) {
