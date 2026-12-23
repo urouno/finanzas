@@ -8,12 +8,14 @@
  * Cómo decide:
  *   - Con señal: pide la versión más nueva a GitHub y actualiza la copia guardada.
  *   - Sin señal o con señal muy débil (más de 3 segundos sin respuesta): abre la copia guardada.
+ *   - El ícono y la letra casi nunca cambian: salen de la copia guardada y solo se piden si faltan.
  *   - Las llamadas a tu hoja de Google (script.google.com) no se tocan nunca.
  *
  * Va en la misma carpeta de GitHub que index.html.
  */
-var CACHE = 'finanzas-v10';
-var APP = ['./', './index.html'];
+var CACHE = 'finanzas-v11';
+var FIJOS = ['./manifest.webmanifest', './icon-180.png', './letra-inter.woff2', './letra-jakarta.woff2'];
+var APP = ['./', './index.html'].concat(FIJOS);
 var ESPERA_MS = 3000;
 
 self.addEventListener('install', function (e) {
@@ -27,7 +29,7 @@ self.addEventListener('install', function (e) {
 self.addEventListener('activate', function (e) {
   e.waitUntil(
     caches.keys()
-      .then(function (ks) { return Promise.all(ks.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); })); })
+      .then(function (ks) { return Promise.all(ks.filter(function (k) { return k.indexOf('finanzas-') === 0 && k !== CACHE; }).map(function (k) { return caches.delete(k); })); })
       .then(function () { return self.clients.claim(); })
   );
 });
@@ -44,7 +46,16 @@ self.addEventListener('fetch', function (e) {
   var req = e.request;
   if (req.method !== 'GET') return;                                   // los envíos a tu hoja pasan directo
   if (new URL(req.url).origin !== self.location.origin) return;       // Google Apps Script y otros sitios: no se tocan
-  if (req.mode !== 'navigate' && !/\/(index\.html)?$/.test(new URL(req.url).pathname)) return;
+  var ruta = new URL(req.url).pathname;
+  if (FIJOS.some(function (f) { return ruta.slice(1 - f.length) === f.slice(1); })) {
+    e.respondWith(caches.open(CACHE).then(function (c) {
+      return c.match(req, { ignoreSearch: true }).then(function (r) {
+        return r || fetch(req).then(function (n) { if (n.ok) c.put(req, n.clone()); return n; });
+      });
+    }));
+    return;
+  }
+  if (req.mode !== 'navigate' && !/\/(index\.html)?$/.test(ruta)) return;
 
   e.respondWith(new Promise(function (resolver) {
     var listo = false;

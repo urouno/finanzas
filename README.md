@@ -1,6 +1,8 @@
 # finanzas
 
-App de finanzas personales en un solo archivo (`index.html`) que se sincroniza con una hoja de Google mediante Apps Script.
+App de finanzas personales (`index.html`) que se sincroniza con una hoja de Google mediante Apps Script.
+
+La letra (`letra-*.woff2`), el ícono (`icon-*.png`) y `manifest.webmanifest` van en archivos aparte. `sw.js` guarda la letra, `icon-180.png` y el manifiesto para que la app abra sin internet; si cambias alguno, sube el número de `CACHE`.
 
 ## Plan financiero (Plan › Mi plan · Metas · Presupuesto)
 
