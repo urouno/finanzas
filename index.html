@@ -805,6 +805,36 @@ body.en-registro #fab{display:none}
 .rg-c u{display:block; height:3px; border-radius:2px; background:var(--sup2); margin-top:6px; overflow:hidden; text-decoration:none} .rg-c u i{display:block; height:100%; border-radius:2px}
 .rg .ritmo{margin-top:12px}
 @media (min-width:1024px){ #top{background:var(--bg)} .rg-ch svg{height:160px} .barras svg{height:190px} }
+
+/* ===================== v8: movimiento ===================== */
+/* Aquí va lo que se puede hacer solo con CSS; lo demás está en MOV (más abajo).
+   Con «Reducir movimiento» activado en el teléfono, nada se mueve. */
+:root{ --resorte:cubic-bezier(.34,1.45,.5,1); --suave:cubic-bezier(.22,.9,.28,1) }
+/* los botones se hunden al tocarlos */
+.btn,.chip,.pk,.ok,.mt,.cat,.acc[data-a],.aviso,.medidor,.rg-c button,.mesnav button,.cierra,.tpm,#fab,#nav button{transition:transform .28s var(--resorte)}
+.btn:active,.chip:active,.pk:active,.mt:active,.cat:active,.rg-c button:active,.tpm:active{transform:scale(.965); transition-duration:.06s}
+.ok:active,.mesnav button:active,.cierra:active,#fab:active,#nav button:active{transform:scale(.88); transition-duration:.06s}
+.fila[data-a]{transition:background-color .25s} .fila[data-a]:active{background:var(--sup2); transition-duration:0s}
+/* la hoja inferior sube completa y el fondo aparece poco a poco */
+.panel{animation:sube .36s var(--suave)}
+@keyframes sube{from{transform:translateY(100%)}}
+#hoja .fondo{animation:velo .25s ease-out}
+@keyframes velo{from{opacity:0}}
+@media (min-width:1024px){ #hoja .panel{animation:aparece .24s var(--suave)} }
+.fantasma{pointer-events:none; z-index:19!important} .fantasma .panel,.fantasma .fondo{animation:none}
+details[open]>:not(summary){animation:abre .28s var(--suave)}
+@keyframes abre{from{opacity:0; transform:translateY(-6px)}}
+/* aviso con palomita que se dibuja */
+#toast{transition:opacity .2s,transform .38s var(--resorte)}
+#toast .tk{width:17px; height:17px; vertical-align:-3px; margin-right:7px; fill:none; stroke:currentColor; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:24; animation:traza .45s .1s var(--suave) both}
+@keyframes traza{from{stroke-dashoffset:24}}
+/* monedas al registrar un ingreso o llegar a una meta */
+.moneda{position:fixed; z-index:41; width:22px; height:22px; margin:-11px 0 0 -11px; border-radius:50%; pointer-events:none; display:grid; place-items:center; font:700 13px var(--num); color:#92400E; background:linear-gradient(#FDE68A,#F59E0B); box-shadow:inset 0 0 0 1.5px rgba(180,83,9,.35)}
+/* pantalla de conexión: el logo se dibuja y cae la moneda */
+#acceso .lg-linea{stroke-dasharray:90; animation:linea .8s .15s var(--suave) both}
+@keyframes linea{from{stroke-dashoffset:90}}
+#acceso .lg-moneda{animation:cae .55s .8s var(--resorte) both}
+@keyframes cae{from{opacity:0; transform:translateY(-14px)}}
 </style>
 </head>
 <body>
@@ -822,7 +852,7 @@ body.en-registro #fab{display:none}
 </div>
 <div id="hoja" hidden><div class="fondo"></div><section class="panel" role="dialog" aria-modal="true" tabindex="-1"><div class="asa"></div><div id="hojaC"></div></section></div>
 <div id="acceso" hidden><div class="caja fco">
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="64" height="64" aria-hidden="true" style="display:block;border-radius:15px;margin:0 0 14px;box-shadow:0 0 0 1px var(--linea)"><defs><filter id="lg-sh" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="2" stdDeviation="2.4" flood-color="#022C22" flood-opacity=".25"/></filter> <linearGradient id="lg-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34D399"/><stop offset="1" stop-color="#047857"/></linearGradient> <linearGradient id="lg-o" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FDE68A"/><stop offset="1" stop-color="#F59E0B"/></linearGradient> <linearGradient id="lg-w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#ECF1EE"/></linearGradient> <linearGradient id="lg-hl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><rect width="100" height="100" fill="url(#lg-w)"/><g transform="translate(-2,4)"><g filter="url(#lg-sh)"><path d="M23 68 L40 51 L52 61 L71 38" fill="none" stroke="url(#lg-g)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/> <path d="M23 68 L40 51 L52 61 L71 38" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" transform="translate(0,-2)"/> <circle cx="73" cy="33" r="13" fill="url(#lg-o)"/><circle cx="73" cy="33" r="13" fill="url(#lg-hl)"/><circle cx="73" cy="33" r="10.2" fill="none" stroke="#B45309" stroke-opacity=".3" stroke-width="1.4"/><text x="73" y="38.6" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="16" fill="#92400E">$</text></g></g></svg>  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="64" height="64" aria-hidden="true" style="display:block;border-radius:15px;margin:0 0 14px;box-shadow:0 0 0 1px var(--linea)"><defs><filter id="lg-sh" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="2" stdDeviation="2.4" flood-color="#022C22" flood-opacity=".25"/></filter> <linearGradient id="lg-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34D399"/><stop offset="1" stop-color="#047857"/></linearGradient> <linearGradient id="lg-o" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FDE68A"/><stop offset="1" stop-color="#F59E0B"/></linearGradient> <linearGradient id="lg-w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#ECF1EE"/></linearGradient> <linearGradient id="lg-hl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><rect width="100" height="100" fill="url(#lg-w)"/><g transform="translate(-2,4)"><g filter="url(#lg-sh)"><path class="lg-linea" d="M23 68 L40 51 L52 61 L71 38" fill="none" stroke="url(#lg-g)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/> <path class="lg-linea" d="M23 68 L40 51 L52 61 L71 38" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" transform="translate(0,-2)"/> <g class="lg-moneda"><circle cx="73" cy="33" r="13" fill="url(#lg-o)"/><circle cx="73" cy="33" r="13" fill="url(#lg-hl)"/><circle cx="73" cy="33" r="10.2" fill="none" stroke="#B45309" stroke-opacity=".3" stroke-width="1.4"/><text x="73" y="38.6" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="16" fill="#92400E">$</text></g></g></g></svg>  
   <h1>Finanzas</h1>
   <p>Conecta la app con tu hoja de Google. La clave se pide una sola vez en este dispositivo.</p>
   <label class="campo"><span>URL del script</span><input name="url" type="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
@@ -2133,6 +2163,7 @@ if (typeof module !== 'undefined') module.exports = M;
     var e = $('#toast'), b = null; e.textContent = t; e.classList.toggle('bot', !!fn);
     function oculta() { e.classList.remove('on'); if (b) setTimeout(function () { b.remove(); }, 250); } // invisible no debe poder tocarse
     if (fn) { b = document.createElement('button'); b.type = 'button'; b.textContent = txt; b.onclick = function () { oculta(); fn(); }; e.appendChild(b); }
+    MOV.aviso(e, t);
     e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(oculta, ms || (fn ? 6000 : 2600));
   }
   function avisaError(t) { toast.error = 0; toast(t, '', null, 6000); toast.error = Date.now() + 6000; }
@@ -3130,7 +3161,7 @@ if (typeof module !== 'undefined') module.exports = M;
   var tocado = null, vuelta = null, preg = null; // último botón usado, el último que no es de una ventana (ahí regresa el teclado) y la pregunta abierta
   function abrir(html) {
     $('#hojaC').innerHTML = html; $('#hoja').hidden = false; $('#hoja .panel').scrollTop = 0; document.body.style.overflow = 'hidden';
-    entraHoja(); $('#hoja .panel').focus({ preventScroll: true });
+    entraHoja(); $('#hoja .panel').focus({ preventScroll: true }); MOV.hoja();
   }
   function entraHoja() { // lo de atrás queda fuera del teclado y del lector de pantalla; la ventana se llama como su título
     var t = $('#hojaC h2'), sobre = !!preg && !$('#acceso').hidden;
@@ -3139,6 +3170,7 @@ if (typeof module !== 'undefined') module.exports = M;
   }
   function cerrar() {
     var h = $('#hoja'), abierta = !h.hidden, q = preg;
+    if (abierta) MOV.despide();
     preg = null; h.hidden = true; $('#hojaC').innerHTML = ''; document.body.style.overflow = ''; ui.borrH = null;
     $('#app').inert = false; $('#acceso').inert = false;
     if (abierta) enfoca(vuelta);
@@ -3836,6 +3868,142 @@ if (typeof module !== 'undefined') module.exports = M;
   }
 
   /* ---------- pintar ---------- */
+  /* ---------- movimiento: solo adorna lo ya dibujado, no cambia datos ni cálculos ---------- */
+  var MOV = (function () {
+    var memo = {}, ultima = '', SUAVE = 'cubic-bezier(.22,.9,.28,1)', RESORTE = 'cubic-bezier(.34,1.45,.5,1)';
+    var CIFRAS = '.gran, .rg-n b, .kpis b, .pres-t > b, .resu b';
+    var BARRAS = '.barrera i, .pb i, .sl-b i, .sl-b u, .uso i, .lg-b i, .br-b i, .fv-b i, .md-b i, .rg-c u i, .rep i';
+    function quieto() { return !Element.prototype.animate || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }
+    function todos(r, s) { return Array.prototype.slice.call(r.querySelectorAll(s)); }
+    function anima(el, kf, ms, espera, curva) { el.animate(kf, { duration: ms, delay: espera || 0, easing: curva || SUAVE, fill: 'backwards' }); }
+
+    // las tarjetas entran una tras otra al cambiar de pantalla
+    function cascada(root) {
+      var l = [];
+      (function junta(n) { Array.prototype.forEach.call(n.children, function (c) { if (/(^| )(cols|col|angosto)( |$)/.test(c.className)) junta(c); else l.push(c); }); })(root);
+      // en Registrar solo se desvanece: moverlo arrastraría la barra fija del botón
+      var quietas = !!root.querySelector('.barra');
+      l.forEach(function (c, i) { anima(c, quietas ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], 380, Math.min(i, 7) * 45); });
+    }
+    // los montos grandes cuentan desde el valor anterior (o desde cero la primera vez) y terminan en el texto original
+    function cuenta(el, de, a, html) {
+      var cent = /\.\d\d/.test(el.textContent), t0 = null, fin = function () { if (el._fin) { el._fin = null; el.innerHTML = html; } };
+      el._fin = fin;
+      function paso(t) {
+        if (el._fin !== fin) return;
+        if (t0 === null) t0 = t;
+        var k = Math.min(1, (t - t0) / 650), v = de + (a - de) * (1 - Math.pow(1 - k, 3));
+        if (k >= 1 || !el.isConnected) return fin();
+        el.innerHTML = el.classList.contains('gran') && cent ? dinG(v) : cent ? din(v) : din0(v);
+        requestAnimationFrame(paso);
+      }
+      el.innerHTML = cent ? (el.classList.contains('gran') ? dinG(de) : din(de)) : din0(de);
+      requestAnimationFrame(paso); setTimeout(fin, 1200);
+    }
+    function valor(t) { var m = /^\s*[−-]?\$[\d,]+(\.\d+)?/.exec(t); return m && t.trim() === m[0].trim() ? +m[0].replace('−', '-').replace(/[$,\s]/g, '') : null; }
+    function cifras(root, m) {
+      todos(root, CIFRAS).forEach(function (el, i) {
+        var a = valor(el.textContent), de = m.n[i]; m.n[i] = a;
+        if (a !== null && de !== a) cuenta(el, de === undefined || de === null ? 0 : de, a, el.innerHTML);
+      });
+    }
+    // las barras crecen desde donde estaban
+    function barras(root, m, entra) {
+      todos(root, BARRAS).forEach(function (el, i) {
+        var prop = el.tagName === 'U' ? 'left' : 'width', a = el.style[prop], antes = m.b[i]; m.b[i] = a;
+        if (!a || (!entra && antes === a)) return;
+        var k0 = {}, k1 = {}; k0[prop] = entra || antes === undefined ? '0%' : antes; k1[prop] = a;
+        anima(el, [k0, k1], 700, entra ? 120 : 0);
+      });
+    }
+    // las gráficas se dibujan de izquierda a derecha, las barras suben y la dona se abre
+    function graficas(root, m, entra) {
+      todos(root, '.rg-ch svg, .spark svg, .barras svg, svg.dona, .anillo svg').forEach(function (g, i) {
+        var h = g.innerHTML, igual = m.g[i] === h; m.g[i] = h;
+        if (igual && !entra) return;
+        if (g.matches('.barras svg')) {
+          todos(g, 'rect[rx="2"]').forEach(function (r, k) { r.style.transformBox = 'fill-box'; r.style.transformOrigin = '50% 100%'; anima(r, [{ transform: 'scaleY(0)' }, { transform: 'scaleY(1)' }], 500, 100 + k * 18, RESORTE); });
+        } else if (g.matches('svg.dona, .anillo svg')) {
+          todos(g, 'circle[stroke-dasharray]').forEach(function (c) { anima(c, [{ strokeDasharray: '0 100' }, { strokeDasharray: c.getAttribute('stroke-dasharray') }], 800, 150); });
+        } else {
+          anima(g, [{ clipPath: 'inset(-12px 100% -12px -12px)' }, { clipPath: 'inset(-12px -12px -12px -12px)' }], 900, 150);
+          var pt = g.parentNode.querySelector('.pt'); // el punto de hoy aparece al llegar la línea y da un latido
+          if (pt) {
+            anima(pt, [{ transform: 'scale(0)' }, { transform: 'scale(1)' }], 350, 700, RESORTE);
+            pt.animate([{ boxShadow: '0 0 0 1px var(--marca), 0 0 0 0 var(--marca)' }, { boxShadow: '0 0 0 1px var(--marca), 0 0 0 12px transparent' }], { duration: 900, delay: 1050, iterations: 2 });
+          }
+        }
+      });
+    }
+    // la pastilla de los selectores se desliza a la opción elegida
+    function pastillas(root, m) {
+      todos(root, '.seg').forEach(function (seg, i) {
+        var on = seg.querySelector('button.on'), antes = m.s[i]; if (!on) { m.s[i] = null; return; }
+        var x = on.offsetLeft, w = on.offsetWidth; m.s[i] = { x: x, w: w, v: on.dataset.v };
+        if (antes && antes.v !== on.dataset.v) desliza(seg, on, antes);
+      });
+    }
+    function desliza(seg, on, antes) {
+      var p = document.createElement('i'), cs = getComputedStyle(on);
+      p.setAttribute('aria-hidden', 'true');
+      p.style.cssText = 'position:absolute;pointer-events:none;border-radius:' + cs.borderRadius + ';background:' + cs.backgroundColor + ';box-shadow:' + cs.boxShadow + ';top:' + on.offsetTop + 'px;height:' + on.offsetHeight + 'px';
+      seg.style.position = 'relative'; seg.style.isolation = 'isolate'; p.style.zIndex = -1;
+      seg.appendChild(p); on.style.background = 'transparent'; on.style.boxShadow = 'none';
+      var a = p.animate([{ left: antes.x + 'px', width: antes.w + 'px' }, { left: on.offsetLeft + 'px', width: on.offsetWidth + 'px' }], { duration: 320, easing: SUAVE, fill: 'both' });
+      a.onfinish = function () { on.style.background = ''; on.style.boxShadow = ''; p.remove(); };
+    }
+    function pantalla(clave) {
+      var root = $('#vista'), entra = clave !== ultima, cambioNav = ultima && clave.split(':')[0] !== ultima.split(':')[0]; ultima = clave;
+      if (quieto()) return;
+      var m = memo[clave] || (memo[clave] = { n: [], b: [], g: [], s: [] });
+      if (entra) cascada(root);
+      cifras(root, m); barras(root, m, entra); graficas(root, m, entra); pastillas(root, m);
+      if (cambioNav) { var ic = $('#nav button.on svg'); if (ic) anima(ic, [{ transform: 'translateY(0) scale(1)' }, { transform: 'translateY(-4px) scale(1.14)' }, { transform: 'translateY(0) scale(1)' }], 420); }
+    }
+    function hoja() {
+      if (quieto()) return;
+      var r = $('#hojaC'), m = { n: [], b: [], g: [], s: [] };
+      barras(r, m, true); graficas(r, m, true);
+    }
+    // al cerrar, una copia sin vida baja mientras la ventana real ya quedó cerrada
+    function despide() {
+      if (quieto()) return;
+      var h = $('#hoja'), y = $('#hoja .panel').scrollTop, g = h.cloneNode(true);
+      g.removeAttribute('id'); g.className = 'fantasma'; g.inert = true; g.setAttribute('aria-hidden', 'true');
+      todos(g, '[id],[name]').forEach(function (e) { e.removeAttribute('id'); e.removeAttribute('name'); });
+      g.style.cssText = 'position:fixed;inset:0';
+      var f = g.querySelector('.fondo'), p = g.querySelector('.panel');
+      f.style.cssText = 'position:absolute;inset:0;background:rgba(0,0,0,.45)';
+      document.body.appendChild(g); p.scrollTop = y;
+      var ancho = window.matchMedia && matchMedia('(min-width:1024px)').matches;
+      if (ancho) p.style.cssText = 'position:absolute;top:50%;left:50%;bottom:auto;right:auto;width:min(600px,calc(100vw - 48px));max-height:86vh;transform:translate(-50%,-50%);border-radius:20px;padding:14px 26px 26px';
+      p.animate(ancho ? [{ opacity: 1 }, { opacity: 0 }] : [{ transform: 'translateY(0)' }, { transform: 'translateY(100%)' }], { duration: 230, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' });
+      f.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 230, fill: 'forwards' });
+      setTimeout(function () { g.remove(); }, 240);
+    }
+    function monedas(x, y, n, alto) {
+      if (quieto()) return;
+      for (var i = 0; i < n; i++) {
+        var c = document.createElement('i'); c.className = 'moneda'; c.textContent = '$'; c.setAttribute('aria-hidden', 'true'); c.style.left = x + 'px'; c.style.top = y + 'px'; document.body.appendChild(c);
+        var dx = (i / (n - 1 || 1) - .5) * 260 + (Math.random() - .5) * 40, up = alto * (.6 + Math.random() * .6), giro = (Math.random() - .5) * 540;
+        c.animate([
+          { transform: 'translate(0,0) scale(.3) rotate(0deg)', opacity: 1 },
+          { transform: 'translate(' + dx * .6 + 'px,' + -up + 'px) scale(1) rotate(' + giro * .5 + 'deg)', opacity: 1, offset: .45 },
+          { transform: 'translate(' + dx + 'px,' + -up * .25 + 'px) scale(.8) rotate(' + giro + 'deg)', opacity: 0 }
+        ], { duration: 950, delay: i * 25, easing: 'cubic-bezier(.3,.6,.5,1)', fill: 'both' }).onfinish = (function (e) { return function () { e.remove(); }; })(c);
+      }
+    }
+    // qué se celebra según el aviso: palomita al guardar, monedas al entrar dinero o cumplir una meta
+    function aviso(e, t) {
+      if (!/registrad|^Confirmado|guardados|actualizad|verificados|dada de alta|creada|^Recuperado|¡/i.test(t)) return;
+      e.insertAdjacentHTML('afterbegin', '<svg class="tk" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11"/></svg>');
+      var x = window.innerWidth / 2, y = window.innerHeight - 120;
+      if (/¡/.test(t)) monedas(x, y, 18, 320); else if (/^Ingreso registrado/.test(t)) monedas(x, y, 9, 180);
+    }
+    document.addEventListener('touchstart', function () {}, { passive: true }); // para que iPhone muestre el hundido al tocar
+    return { pantalla: pantalla, hoja: hoja, despide: despide, aviso: aviso };
+  })();
+
   function pintar() {
     if (ui.vista === 'pres') { ui.vista = 'plan'; ui.plan.tab = 'pres'; } // el presupuesto vive dentro de Plan
     if (!NOMV[ui.vista]) ui.vista = 'inicio';
@@ -3853,6 +4021,7 @@ if (typeof module !== 'undefined') module.exports = M;
     var fo = document.activeElement; if (!fo || !fo.dataset || !fo.dataset.a || !$('#vista').contains(fo)) fo = null;
     $('#vista').innerHTML = html; if (fo) enfoca(fo);
     pintaSync(); despejaEjes();
+    MOV.pantalla(ui.vista + ':' + (ui.vista === 'plan' ? ui.plan.tab : ui.vista === 'movs' ? ui.movs.tab : ''));
     document.querySelectorAll('#vista .chips').forEach(function (c) { // que el filtro activo quede a la vista
       var on = c.querySelector('.chip.on'); if (on && (on.offsetLeft + on.offsetWidth > c.clientWidth + c.scrollLeft || on.offsetLeft < c.scrollLeft)) c.scrollLeft = Math.max(0, on.offsetLeft - 40);
     });

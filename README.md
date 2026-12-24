@@ -4,6 +4,10 @@ App de finanzas personales (`index.html`) que se sincroniza con una hoja de Goog
 
 La letra (`letra-*.woff2`), el ícono (`icon-*.png`) y `manifest.webmanifest` van en archivos aparte. `sw.js` guarda la letra, `icon-180.png` y el manifiesto para que la app abra sin internet; si cambias alguno, sube el número de `CACHE`.
 
+## Movimiento
+
+Las animaciones están en `index.html`: el bloque CSS `v8: movimiento` y el módulo `MOV`. Solo adornan lo ya dibujado (no cambian datos ni cálculos) y se apagan con «Reducir movimiento» del teléfono.
+
 ## Plan financiero (Plan › Mi plan · Metas · Presupuesto)
 
 - **Saldos reales**: en vez de exigir que registres cada gasto, puedes escribir el saldo que ves en tu banco (débito, efectivo, tarjetas, préstamos). La diferencia se guarda como un movimiento con `fuente: 'ajuste'`:
