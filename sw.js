@@ -13,7 +13,7 @@
  *
  * Va en la misma carpeta de GitHub que index.html.
  */
-var CACHE = 'finanzas-v11';
+var CACHE = 'finanzas-v12';
 var FIJOS = ['./manifest.webmanifest', './icon-180.png', './letra-inter.woff2', './letra-jakarta.woff2'];
 var APP = ['./', './index.html'].concat(FIJOS);
 var ESPERA_MS = 3000;
