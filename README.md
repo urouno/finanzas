@@ -27,6 +27,16 @@ Los ajustes de saldo son movimientos normales en `movs` (columnas existentes: `f
 
 Si tu Apps Script solo guarda ajustes que ya conoce, la app lo detecta: conserva el plan en el dispositivo y muestra un aviso en Plan. En ese caso hay que permitir `plan_cfg` y `plan_metas` en el script.
 
+## Avisos de bancos (registro automático)
+
+`apps-script/Avisos.gs` lee los correos de los bancos cada 10 minutos, recibe los SMS que manda un atajo del iPhone y los anota en la pestaña `Avisos`. Nunca escribe en `Movimientos`. La app los muestra en Inicio › *Detectados por tus bancos*; al aceptar uno crea el movimiento (`id` que empieza con `av-`), confirma el pago planeado que coincide o reconoce que ya estaba registrado.
+
+- Instalación paso a paso: `apps-script/GUIA.md`.
+- Para agregar un banco o corregir un formato: listas `AV_CORREO` y `AV_SMS` de `Avisos.gs`.
+- A qué cuenta corresponde cada banco se guarda en `ajustes`, como `avisos_cfg`.
+- El atajo de SMS usa su propia clave (`CLAVE_SMS`), que solo sirve para mandar avisos.
+- Sin `Avisos.gs`, la app funciona igual que antes.
+
 ## Widget para iPhone (`widget/finanzas-widget.js`)
 
 Widget para la app [Scriptable](https://scriptable.app) que muestra un consejo para hoy (qué hacer, qué evitar y cuánto falta), no solo saldos. Usa el mismo motor que la app (`M.consejos`), así ambos dicen lo mismo.

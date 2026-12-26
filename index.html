@@ -896,6 +896,7 @@ var M = (function () {
     version_cat: 0,   // versión de la organización de categorías (para migrar una sola vez)
     // plan financiero: se guardan como texto JSON dentro de ajustes para no necesitar hojas ni columnas nuevas
     plan_cfg: '',     // datos del mes típico, fondo de emergencia, tasas, estrategia y fechas de verificación de saldos
+    avisos_cfg: '',   // a qué cuenta corresponde cada aviso de banco
     plan_metas: ''    // metas: casa, auto, boda... con costo, plazo y lo ya ahorrado
   };
   // categorías que usa la propia app para calcular pagos: no se pueden renombrar ni borrar
@@ -2093,7 +2094,7 @@ if (typeof module !== 'undefined') module.exports = M;
 (function () {
   'use strict';
   var T = M.T, r2 = M.r2;
-  var LS = { est: 'fin.estado.v1', cola: 'fin.cola.v1', cfg: 'fin.cfg.v1', borr: 'fin.borr.v1' };
+  var LS = { est: 'fin.estado.v1', cola: 'fin.cola.v1', cfg: 'fin.cfg.v1', borr: 'fin.borr.v1', av: 'fin.avisos.v1' };
   var $ = function (s, r) { return (r || document).querySelector(s); };
   function lee(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
   function pon(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { avisaError('No se guardó: la memoria de este teléfono está llena. Descarga un respaldo.'); } }
@@ -2223,7 +2224,7 @@ if (typeof module !== 'undefined') module.exports = M;
     (lote.length ? api({ accion: 'lote', ops: lote }) : api(null)).then(function (d) {
       if (!d || !d.ok) throw new Error((d && d.error) || 'formato');
       enVuelo = []; red.activo = false; red.error = ''; red.ultimo = Date.now();
-      recibir(d); refrescar();
+      recibir(d); refrescar(); pideAvisos();
       if (cola.length && red.vueltas++ < 4) sincronizar();
     }).catch(function (e) {
       cola = enVuelo.concat(cola); enVuelo = []; red.activo = false; red.error = e.message || 'red';
@@ -2260,6 +2261,7 @@ if (typeof module !== 'undefined') module.exports = M;
     if (plan && m.aproximado) e.push('<span class="et a">aproximado</span>');
     if (v === 'no') e.push('<span class="et">no realizado</span>');
     if (m.noAfecta) e.push('<span class="et">' + (m.fuente === 'carga_inicial' ? 'carga inicial' : 'no afecta saldo') + '</span>');
+    if (/^av-/.test(m.id)) e.push('<span class="et">automático</span>');
     if (m.fuente === 'ajuste') e.push('<span class="et">por saldo real</span>');
     return e.join(' ');
   }
@@ -2545,6 +2547,8 @@ if (typeof module !== 'undefined') module.exports = M;
       dato('Presupuesto para variables', din(r.presupuestoVar), r.presupuestoVar < 0 ? 'neg' : 'pos') +
       (rp.varConf ? dato('Variables del mes pasado', din(rp.varConf), 'gr') : '') + '</div></details></section>';
     var medio = rgH + tarjPlanInicio();  // lo urgente va antes: primero "Requiere atención", luego la gráfica y el plan
+
+    H += tarjAvisos();
 
     // ---- 2. Requiere atención: pagos atrasados, presupuestos al límite y tarjetas muy usadas ----
     var al = M.alertas(), pagos = al.filter(function (a) { return a.m; }), uso = al.filter(function (a) { return a.c; }), um = +S.ajustes.umbral_uso || 40;
@@ -2965,6 +2969,7 @@ if (typeof module !== 'undefined') module.exports = M;
       aj('presupuestos', 'pie', 'Presupuesto', (function () { var pb = M.presupuestoMes(h.slice(0, 7)); return pb.hay ? (pb.general ? 'General de ' + din0(pb.general.tope) : '') + (pb.general && pb.lineas.length ? ' · ' : '') + (pb.lineas.length ? pb.lineas.length + ' categorías con tope' : '') : 'Sin definir'; })()) +
       aj('categorias', 'tag', 'Categorías', S.ajustes.cat_gasto.length + ' de gasto · ' + S.ajustes.cat_sub.length + ' subcategorías') +
       aj('parametros', 'sliders', 'Parámetros y apariencia', 'Porcentaje compartido, alerta de uso, tema') +
+      aj('avisosCfg', 'alert', 'Avisos de tus bancos', av.on ? 'Activos: correos y SMS' : 'Registra solo lo que avisan tus bancos') +
       aj('conexion', 'cloud', 'Conexión y clave de acceso', cfg.url ? 'Conectada a tu hoja de Google' : 'Sin conectar: datos solo en este dispositivo') +
       aj('respaldo', 'save', 'Respaldo', 'Descargar o cargar un archivo JSON') + '</div>';
     return H + '</div></div>';
@@ -4097,6 +4102,159 @@ if (typeof module !== 'undefined') module.exports = M;
     rd.readAsText(f);
   }
 
+  /* ---------- avisos de bancos: lo que leyó apps-script/Avisos.gs y falta aceptar ----------
+   * Los avisos viven en la pestaña "Avisos" de la hoja; aquí solo hay una copia. Al aceptar uno se crea o confirma
+   * un movimiento con las mismas reglas que a mano, y luego se le dice a la hoja qué se hizo (av.r).
+   */
+  var av = lee(LS.av) || {}; av.l = av.l || []; av.r = av.r || {};
+  function guardaAv() { pon(LS.av, av); }
+  function resuelve(id, estado, movId) { av.r[id] = { id: id, estado: estado, movId: movId || '' }; guardaAv(); }
+  function pideAvisos() {
+    if (!cfg.url || av.act) return;
+    var env = Object.keys(av.r).map(function (k) { return av.r[k]; }).filter(function (x) { return !(x.estado !== 'descartado' && x.movId && enPend(x.movId)); });
+    av.act = true;
+    api({ accion: 'avisos', resueltos: env }).then(function (d) {
+      av.act = false; if (!d || !d.ok) return;
+      av.on = Array.isArray(d.avisos); // un script sin Avisos.gs contesta con los datos de siempre
+      if (av.on) {
+        env.forEach(function (x) { if (av.r[x.id] === x) delete av.r[x.id]; });
+        av.l = d.avisos; av.ult = d.avisosUlt || 0;
+        av.l.forEach(function (a) { if (a.estado !== 'no_reconocido' && mapaAv()[claveAv(a)] === 'x' && !av.r[a.id]) av.r[a.id] = { id: a.id, estado: 'descartado', movId: '' }; });
+      }
+      guardaAv(); if (ui.vista === 'inicio') refrescar();
+    }).catch(function () { av.act = false; });
+  }
+  function enPend(id) { return cola.concat(enVuelo).some(function (o) { return o.id === id; }); } // el movimiento aún no llega a la hoja
+  function mapaAv() { try { var c = JSON.parse(S.ajustes.avisos_cfg || '{}'); return (c && c.cta) || {}; } catch (e) { return {}; } }
+  function guardaMapaAv(p) { var c = mapaAv(); for (var k in p) c[k] = p[k]; aplicar(function () { M.guardarAjustes({ avisos_cfg: JSON.stringify({ cta: c }) }); }); }
+  var CLASEAV = { tc: 'tarjeta', debito: 'débito', prestamo: 'préstamo' };
+  function claveAv(a) { return [a.banco, a.clase, a.digitos || (a.banco === 'Caja Popular' && a.clase === 'prestamo' ? a.concepto : '')].join('|'); }
+  function nomClaveAv(k) { var p = k.split('|'); return p[0] + (/cuenta|card|después/i.test(p[0]) ? '' : ' ' + (CLASEAV[p[1]] || '')) + (p[2] ? ' ' + p[2] : ''); }
+  // cuenta de la app a la que pertenece un aviso: la que ya elegiste, la que termina igual o la única de ese banco
+  function ctaAv(a) {
+    var g = mapaAv()[claveAv(a)], tipos = { tc: [T.TC, T.TS], debito: [T.DB], prestamo: [T.PF, T.PV] }[a.clase] || [], l = ctas(tipos), x;
+    if (g === 'x') return 'x';
+    if (g && M.cta(g) && !M.cta(g).archivada) return g;
+    if (a.digitos) {
+      x = l.filter(function (c) { return (String(c.ultimos4 || '') + ' ' + (c.adicionales || '')).split(/\D+/).some(function (d) { return d.length >= 3 && d.slice(-a.digitos.length) === a.digitos; }); });
+      return x.length === 1 ? x[0].id : '';
+    }
+    var n = normTxt(a.banco.replace(/ card$/i, ''));
+    x = l.filter(function (c) { return normTxt(c.nombre).split(/[^a-z0-9]+/).indexOf(n) >= 0; });
+    return x.length === 1 ? x[0].id : '';
+  }
+  function dias(a, b) { return Math.round(Math.abs(M.parse(a) - M.parse(b)) / 864e5); }
+  function vivosAv() { return av.l.filter(function (a) { var r = av.r[a.id]; return (!r || r.estado === 'nuevo') && !M.mov('av-' + a.id) && (a.estado === 'no_reconocido' || ctaAv(a) !== 'x'); }); }
+  // el mismo dinero visto por dos bancos: sale de uno y llega (o paga) en otro
+  function parejaAv(a, l) {
+    if (a.tipo !== 'envio' && a.tipo !== 'recibo' && a.tipo !== 'pago') return null;
+    return l.filter(function (b) { return b.id !== a.id && (a.tipo === 'envio') !== (b.tipo === 'envio') && /^(envio|recibo|pago)$/.test(b.tipo) && Math.abs(a.monto - b.monto) < 0.005 && dias(a.fecha, b.fecha) <= 1 && ctaAv(b); })[0] || null;
+  }
+  function avisosPend() {
+    var l = vivosAv();
+    return l.filter(function (a) { if (a.tipo !== 'envio') return true; var p = parejaAv(a, l), q = p && parejaAv(p, l); return !(q && q.id === a.id); })
+      .sort(function (a, b) { return a.fecha + a.hora < b.fecha + b.hora ? 1 : -1; });
+  }
+  // qué conviene hacer con un aviso: k = raro | cuenta | interno | ya | plan | form
+  function propuestaAv(a) {
+    if (a.estado === 'no_reconocido') return { k: 'raro' };
+    var c = ctaAv(a), d = M.cta(c), p = parejaAv(a, vivosAv()), otra = p ? ctaAv(p) : '';
+    if (!d) return { k: 'cuenta' };
+    if (p && otra === c) return { k: 'interno', par: p };
+    var sale = a.tipo === 'compra' || a.tipo === 'envio' || a.tipo === 'retiro', usados = {};
+    Object.keys(av.r).forEach(function (k) { if (av.r[k].movId) usados[av.r[k].movId] = 1; });
+    var l = S.movs.filter(function (m) { return m.estado !== 'no_realizado' && !M.esMens(m) && !/^av-/.test(m.id) && !usados[m.id] && m.fuente !== 'ajuste' && (sale ? m.origen : m.destino) === c; });
+    var ya = l.filter(function (m) { return m.estado === 'confirmado' && dias(m.fecha, a.fecha) <= 3 && Math.abs(m.monto - a.monto) < 0.01; })[0];
+    if (ya) return { k: 'ya', m: ya, par: p };
+    var plan = null;
+    if (a.tipo === 'pago') plan = l.filter(function (m) { return m.estado === 'planeado' && m.tipo === 'transferencia' && dias(m.fecha, a.fecha) <= 40; }).sort(function (x, y) { return dias(x.fecha, a.fecha) - dias(y.fecha, a.fecha); })[0];
+    else if (a.tipo !== 'retiro') plan = l.filter(function (m) { return m.estado === 'planeado' && m.tipo === (sale ? 'gasto' : 'ingreso') && +m.monto > 0 && dias(m.fecha, a.fecha) <= 7 && Math.abs(m.monto - a.monto) <= m.monto * 0.1; }).sort(function (x, y) { return Math.abs(x.monto - a.monto) - Math.abs(y.monto - a.monto); })[0];
+    return plan ? { k: 'plan', m: plan, par: p } : { k: 'form', par: p };
+  }
+  function borrAv(a) {
+    var c = ctaAv(a), p = a.estado === 'no_reconocido' ? null : parejaAv(a, vivosAv()), ef = (ctas([T.EF])[0] || {}).id || '';
+    var b = { nuevo: true, id: '', tipo: 'gasto', monto: a.monto || '', concepto: a.tipo === 'pago' ? '' : a.concepto || '', fecha: a.fecha, origen: '', destino: '', categoria: '', modalidad: 'contado', meses: '', mensualidad: '', pct: '', quienPaga: '', corte: null, estado: 'confirmado', notas: '', noAfecta: false };
+    if (a.estado === 'no_reconocido') b.concepto = '';
+    else if (p) { b.tipo = 'transferencia'; b.concepto = ''; b.origen = ctaAv(a.tipo === 'envio' ? a : p); b.destino = ctaAv(a.tipo === 'envio' ? p : a); }
+    else if (a.tipo === 'recibo') { b.tipo = 'ingreso'; b.destino = c; }
+    else if (a.tipo === 'pago') { b.tipo = 'transferencia'; b.destino = c; }
+    else if (a.tipo === 'retiro' && ef) { b.tipo = 'transferencia'; b.origen = c; b.destino = ef; }
+    else { b.origen = c; if (a.meses > 1) { b.modalidad = 'msi'; b.meses = a.meses; } }
+    if (b.tipo === 'gasto' || b.tipo === 'ingreso') b.categoria = sugerirCat(b.tipo, b.concepto);
+    return ajustarBorr(b);
+  }
+  function tituloAv(a) { return a.estado === 'no_reconocido' ? 'Aviso de ' + a.banco : { compra: a.concepto || 'Compra', retiro: 'Retiro en cajero', pago: 'Pago recibido', envio: a.concepto || 'Transferencia enviada', recibo: a.concepto || 'Transferencia recibida' }[a.tipo] || 'Movimiento'; }
+  // de un toque solo lo que no deja dudas: lo demás se abre para revisarlo
+  function directoAv(a, p) { return p.k === 'ya' || p.k === 'interno' || (p.k === 'plan' && Math.abs(p.m.monto - a.monto) <= p.m.monto * 0.1) || (p.k === 'form' && (a.tipo === 'retiro' || a.tipo === 'pago' || (a.tipo === 'recibo' && !!p.par) || (a.tipo === 'compra' && !(a.meses > 1) && !!borrAv(a).categoria))); }
+  function filaAv(a) {
+    var p = propuestaAv(a), c = M.cta(ctaAv(a)), entra = a.tipo === 'recibo' || a.tipo === 'pago', b = p.k === 'form' ? borrAv(a) : null;
+    var nota = { raro: 'no se entendió, revísalo', cuenta: 'elige la cuenta', interno: 'entre tus cuentas, no cuenta', ya: 'parece que ya lo tienes' }[p.k] || (p.k === 'plan' ? 'coincide con ' + esc(p.m.concepto) : b.tipo === 'transferencia' ? 'de ' + nomId(b.origen) + ' a ' + nomId(b.destino) : b.categoria ? esc(b.categoria) : 'falta categoría');
+    return '<div class="fila" role="button" tabindex="0" data-a="aviso" data-id="' + esc(a.id) + '">' + badge(a.estado === 'no_reconocido' ? 'alert' : entra ? 'work' : a.clase === 'tc' ? 'card' : 'tag', 'var(--k8)') +
+      '<div class="c"><div class="c1">' + esc(tituloAv(a)) + '</div><div class="c2"><span>' + (c ? nom(c) : esc(a.estado === 'no_reconocido' ? a.banco : nomClaveAv(claveAv(a)))) + ' · ' + nota + '</span></div></div>' +
+      '<div class="m">' + (a.monto ? din(a.monto) : '') + '<small>' + M.parse(a.fecha).getDate() + ' ' + MES[M.parse(a.fecha).getMonth()] + '</small></div>' +
+      (directoAv(a, p) ? '<button class="ok" data-a="avisoOk" data-id="' + esc(a.id) + '" aria-label="Aceptar ' + esc(tituloAv(a)) + ', ' + din(a.monto) + '">' + ICO_OK + '</button>' : '') + '</div>';
+  }
+  function tarjAvisos() {
+    var l = avisosPend(); if (!l.length) return '';
+    return '<div class="sec"><span>Detectados por tus bancos (' + l.length + ')</span>' + (l.length > 3 ? '<button data-a="avisos">Ver todos</button>' : '') + '</div><div class="lista">' + l.slice(0, 3).map(filaAv).join('') + '</div>';
+  }
+  function hojaAvisos() {
+    var l = avisosPend(); if (!l.length) return cerrar();
+    abrir(CIERRA + '<h2>Detectados por tus bancos</h2><p class="sub">La palomita acepta lo que se ve. Toca la fila para revisarla antes.</p><div class="lista" data-avl>' + l.map(filaAv).join('') + '</div>');
+  }
+  function selCtaAv(a, v) {
+    var tipos = { tc: [T.TC, T.TS], debito: [T.DB, T.EF], prestamo: [T.PF, T.PV] }[a.clase] || [T.DB, T.TC];
+    return '<select name="cta" aria-label="Cuenta">' + optL(ctas(tipos).map(function (c) { return [c.id, c.nombre + (c.ultimos4 ? ' ' + c.ultimos4 : '')]; }).concat([['x', 'No la llevo en la app: ignorar sus avisos']]), v, 'Elige una opción') + '</select>';
+  }
+  function hojaAviso(id) {
+    var a = av.l.filter(function (x) { return x.id === id; })[0]; if (!a) return cerrar();
+    var p = propuestaAv(a), H = CIERRA + '<h2>' + esc(tituloAv(a)) + '</h2><p class="sub">' + (a.monto ? '<b class="num">' + din(a.monto) + '</b>, ' : '') + esc(a.estado === 'no_reconocido' ? a.banco : nomClaveAv(claveAv(a))) + ', ' + fch(a.fecha) + (a.hora ? ' a las ' + esc(a.hora) : '') + '. Llegó por ' + (a.via === 'sms' ? 'SMS' : 'correo') + '.</p>';
+    var quita = '<button class="btn pel" data-a="avisoNo" data-id="' + esc(id) + '">Descartar aviso</button>';
+    if (p.k === 'cuenta') {
+      return abrir(H + '<div class="fav" data-id="' + esc(id) + '">' + campo('¿Qué cuenta es «' + esc(nomClaveAv(claveAv(a))) + '»?', selCtaAv(a, ''), 'Se recuerda para los siguientes avisos. Puedes cambiarla en Cuentas › Avisos de tus bancos.') + '<div class="btns"><button class="btn" data-a="avisoCta">Continuar</button>' + quita + '</div></div>');
+    }
+    if (p.k === 'interno') return abrir(H + '<div class="calc">Salió y entró en cuentas que llevas juntas como <b>' + nomId(ctaAv(a)) + '</b>. No cambia tu saldo.</div><div class="btns"><button class="btn" data-a="avisoOk" data-id="' + esc(id) + '">Entendido, quitar</button></div>');
+    var b = ui.borrH = borrAv(a), F = '<div class="fm" data-b="av" data-id="' + esc(id) + '"><div class="fmc">' + formMov(b) + '</div><div class="btns"><button class="btn" data-a="guardarMov">Registrar</button>' + quita + '</div></div>';
+    if (p.k === 'raro') H += '<div class="calc">El banco cambió el formato y no pude leer el monto. Regístralo a mano o descártalo.<br>«' + esc(a.texto) + '…»</div>';
+    if (a.meses > 1 && a.via !== 'sms') H += '<div class="calc">El aviso no dice si los meses llevan intereses. Revísalo con tu banco antes de registrar.</div>';
+    if (p.k === 'ya' || p.k === 'plan') {
+      H += '<div class="calc">' + (p.k === 'ya' ? 'Parece que ya lo registraste: ' : 'Coincide con algo que tenías planeado: ') + '<b>' + esc(p.m.concepto) + '</b>, ' + din(p.m.monto) + ', ' + fch(p.m.fecha) + '.</div><div class="btns"><button class="btn" data-a="avisoOk" data-id="' + esc(id) + '">' + (p.k === 'ya' ? 'Es el mismo' : 'Confirmar con ' + din(a.monto)) + '</button></div>' +
+        '<details class="extra"><summary><span>No es ese: registrarlo aparte</span></summary>' + F + '</details>';
+    } else H += F;
+    abrir(H); ui.borrH = b;
+  }
+  function terminaAv(a, par, enLista) { if (par) resuelve(par.id, av.r[a.id].estado, av.r[a.id].movId); if (enLista && avisosPend().length) hojaAvisos(); else cerrar(); pintar(); }
+  function aceptaAv(a, enLista) {
+    var p = propuestaAv(a), b, m, par = p.par, antes;
+    if (p.k === 'ya') { resuelve(a.id, 'registrado', p.m.id); terminaAv(a, par, enLista); programarSync(700); return toast('Listo: ya lo tenías'); }
+    if (p.k === 'interno') { resuelve(a.id, 'descartado'); terminaAv(a, par, enLista); programarSync(700); return toast('Quitado: no cambia tu saldo'); }
+    if (p.k === 'plan') {
+      var o = par && a.tipo !== 'envio' ? ctaAv(par) : '';
+      resuelve(a.id, 'registrado', p.m.id);
+      aplicar(function () { if (o) p.m.origen = o; M.confirmar(p.m.id, a.monto, a.fecha); }, 'Confirmado: ' + p.m.concepto);
+      return terminaAv(a, par, enLista);
+    }
+    b = borrAv(a); m = movDeBorr(b);
+    if (typeof m === 'string') return hojaAviso(a.id);
+    registraAv(a, m, par, enLista);
+  }
+  function registraAv(a, m, par, enLista) {
+    m.id = 'av-' + a.id; if (!m.notas) m.notas = 'Detectado por ' + (a.via === 'sms' ? 'SMS' : 'correo') + ' de ' + a.banco;
+    var ym = m.fecha.slice(0, 7), antes = estadosPres(ym);
+    // si se corrigió a algo que no une las dos cuentas, el otro aviso sigue pendiente
+    if (par && !(m.tipo === 'transferencia' && [m.origen, m.destino].indexOf(ctaAv(par)) >= 0)) par = null;
+    resuelve(a.id, 'registrado', m.id);
+    aplicar(function () { M.guardarMov(m); }); terminaAv(a, par, enLista);
+    toast('Registrado: ' + m.concepto, 'Deshacer', function () { resuelve(a.id, 'nuevo'); if (par) resuelve(par.id, 'nuevo'); aplicar(function () { M.eliminarMov(m.id); }, 'Deshecho'); });
+    avisoPres(ym, antes);
+  }
+  function hojaAvisosCfg() {
+    var mp = mapaAv(), ks = Object.keys(mp).sort();
+    abrir(CIERRA + '<h2>Avisos de tus bancos</h2><p class="sub">' + (!cfg.url ? 'Primero conecta la app a tu hoja de Google.' : !av.on ? 'Aún no están activos en tu hoja. Sigue la guía apps-script/GUIA.md para instalarlos.' : 'Activos. ' + (av.ult ? 'Tu correo se revisó por última vez el ' + new Date(av.ult).toLocaleString('es-MX', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).replace(/\.$/, '') + '.' : '')) + '</p>' +
+      (av.on && av.ult && Date.now() - av.ult > 6 * 36e5 ? '<div class="banda r">Lleva más de 6 horas sin revisarse. Ejecuta activarAvisos otra vez en tu Apps Script.</div>' : '') +
+      (ks.length ? '<h3>Qué cuenta es cada una</h3><div class="fav">' + ks.map(function (k) { var p = k.split('|'); return '<div data-k="' + esc(k) + '">' + campo(esc(nomClaveAv(k)), selCtaAv({ clase: p[1] }, mp[k])) + '</div>'; }).join('') + '<div class="btns"><button class="btn" data-a="avisosCfgOk">Guardar</button></div></div>' : '<p class="nota">Las cuentas que la app no reconozca sola te las preguntará una vez y aparecerán aquí.</p>'));
+  }
+
   /* ---------- acciones ---------- */
   var PREF = { tc: 'tc', tc_compartida: 'ts', prestamo_fijo: 'pr', prestamo_var: 'pr', persona: 'per', debito: 'db', efectivo: 'ef' };
   var acc = {
@@ -4185,6 +4343,26 @@ if (typeof module !== 'undefined') module.exports = M;
       preg = null; if (q.sigue && q.antes) reponHoja(q.antes); else cerrar();
       q.si();
     },
+    avisos: hojaAvisos,
+    avisosCfg: hojaAvisosCfg,
+    aviso: function (el) { hojaAviso(el.dataset.id); },
+    avisoOk: function (el) { var a = av.l.filter(function (x) { return x.id === el.dataset.id; })[0]; if (a && vivosAv().indexOf(a) >= 0) aceptaAv(a, !!el.closest('[data-avl]')); },
+    avisoNo: function (el) {
+      var id = el.dataset.id; resuelve(id, 'descartado'); cerrar(); pintar(); programarSync(700);
+      toast('Aviso descartado', 'Deshacer', function () { resuelve(id, 'nuevo'); pintar(); programarSync(700); });
+    },
+    avisoCta: function (el) {
+      var root = el.closest('.fav'), a = av.l.filter(function (x) { return x.id === root.dataset.id; })[0], v = leerForm(root).cta, p = {}, k; if (!a) return cerrar();
+      if (!v) return toast('Elige una cuenta.');
+      k = claveAv(a); p[k] = v;
+      if (v === 'x') av.l.forEach(function (x) { if (x.estado !== 'no_reconocido' && claveAv(x) === k) resuelve(x.id, 'descartado'); });
+      guardaMapaAv(p);
+      if (v === 'x') { cerrar(); toast('Listo: se ignoran los avisos de ' + nomClaveAv(k)); } else hojaAviso(a.id);
+    },
+    avisosCfgOk: function (el) {
+      var p = {}; el.closest('.fav').querySelectorAll('[data-k]').forEach(function (d) { var v = d.querySelector('select').value; if (v) p[d.dataset.k] = v; });
+      cerrar(); guardaMapaAv(p); toast('Cuentas guardadas');
+    },
     mov: function (el) { hojaMov(el.dataset.id); },
     confirmar: function (el) { hojaConfirmar(el.dataset.id); },
     confirmarOk: function (el) {
@@ -4226,6 +4404,7 @@ if (typeof module !== 'undefined') module.exports = M;
     guardarMov: function (el) {
       var root = el.closest('.fm'), reg = root.dataset.b === 'reg', b = leerBorr(root, borrDe(root)), m = movDeBorr(b);
       if (typeof m === 'string') return marcaError(root, m);
+      if (root.dataset.b === 'av') { var a = av.l.filter(function (x) { return x.id === root.dataset.id; })[0]; return a ? registraAv(a, m, a.estado === 'no_reconocido' ? null : parejaAv(a, vivosAv())) : cerrar(); }
       if (reg) { ui.borr = borrNuevo(b.tipo, b); pon(LS.borr, null); window.scrollTo(0, 0); } else { delete ui.borrHs[b.id]; cerrar(); }
       var ym = m.fecha.slice(0, 7), antes = estadosPres(ym);
       aplicar(function () { M.guardarMov(m); }, reg ? { gasto: 'Gasto registrado', ingreso: 'Ingreso registrado', transferencia: 'Transferencia registrada', abono: 'Abono registrado' }[b.tipo] : 'Cambios guardados');
