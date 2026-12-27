@@ -657,8 +657,6 @@ body.en-registro #fab{display:none}
 .acc>strong{flex:none; text-align:right; font:650 15px var(--num); font-variant-numeric:tabular-nums; white-space:nowrap}
 .acc>strong small{display:block; font:500 12px var(--txt); color:var(--gris)}
 .acc>.ic{color:var(--gris)}
-.acc.hoy{background:var(--pos-s); border-radius:14px; padding:12px; border-top:0; margin-bottom:6px}
-.acc.hoy+.acc:not(.hoy){border-top:0}
 .hoytag{display:block; font-style:normal; font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--pos); margin-bottom:1px}
 .guia .pt,.ruta .pt{flex:none; width:30px; height:30px; border-radius:50%; display:grid; place-items:center; background:var(--sup2); color:var(--gris); font:700 13px var(--num)}
 .guia .pt svg,.ruta .pt svg{width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round}
@@ -901,6 +899,34 @@ details[open]>:not(summary){animation:abre .28s var(--suave)}
 .desg .ver{margin-top:8px}
 @media (max-width:389px){ #nav{grid-template-columns:minmax(0,1fr) max-content 52px minmax(0,1fr) minmax(0,1fr); column-gap:6px} .tabs button{white-space:nowrap; padding-left:4px; padding-right:4px} }
 @media (max-width:340px){ #top h1{font-size:18px} #top{gap:6px} .top-b{gap:4px} .tabs button{font-size:13px} .tabs .cnt{padding:0 5px} }
+/* ===== v12: aire, listas compactas y ventana que se baja con el dedo ===== */
+/* Plus Jakarta trae un espacio muy angosto (0.17 em): con el interletrado negativo las palabras se pegaban («Miplan») */
+#top h1,.tarj h2,.panel h2,#acceso h1,.sec,.fase .ph-t,.mesnav b,#nav::before{word-spacing:.1em} .pres-t b{word-spacing:.12em} .sec small,.sec button,.pres-t b span{word-spacing:0}
+/* todo al día es lo normal: el aviso de conexión solo pesa cuando hay algo que ver */
+#sync.e-ok{background:transparent; border-color:transparent; color:var(--gris); padding-right:4px}
+#vista>.sec:first-child,.angosto>.sec:first-child{margin-top:4px}
+/* gráfica de Inicio: el letrero del tope ya no toca la línea ni el texto de arriba */
+.hero2 .rg{margin-top:20px} .rg-ch .tp-l{padding-bottom:5px}
+/* confirmar: círculo más chico; el área que responde sigue en 44 px */
+.ok{width:34px; height:34px; margin-right:3px; border-color:var(--linea); background:var(--pos-s)} .ok svg{width:17px; height:17px}
+/* historial: cada día es un bloque; el total sale solo si hubo más de un movimiento */
+.dia{display:flex; justify-content:space-between; align-items:baseline; gap:10px; padding:10px 14px 0; text-transform:none} .dia b{font:600 12px var(--num); font-variant-numeric:tabular-nums}
+.dia::first-letter,.dia span::first-letter{text-transform:uppercase}
+#lmovs .fila{min-height:54px; padding-top:8px; padding-bottom:8px} #lmovs .dia+.fila{padding-top:6px; padding-bottom:10px} #lmovs .fila+.fila{border-top:0; padding-top:4px}
+.vacio .btn{width:auto; margin:10px auto 0; padding:0 14px} .vacio b{display:block; color:var(--tinta); font-weight:600}
+/* análisis: barra y variación en el mismo renglón; la variación informa, no alarma */
+.lg-r{display:flex; align-items:center; gap:10px; margin:5px 0 0 38px} .lg-r .lg-b{flex:1; margin:0} .lg-r .lg-d{flex:none; width:52px; margin:0; text-align:right; line-height:1} .lg-r .dl{color:var(--gris); font-weight:500}
+.barras.toca svg{cursor:pointer}
+/* plan: lo de hoy en un solo bloque con un solo título */
+.hoyb{background:var(--pos-s); border-radius:14px; padding:12px 12px 2px; margin-bottom:6px} .hoyb+.acc{border-top:0}
+.hoyb .hoytag{margin:0 0 2px} .hoyb .acc+.acc{border-top-color:color-mix(in srgb,var(--pos) 16%,transparent)} .hoyb .hoytag+.acc{border-top:0}
+.cats>.cat:first-child{padding-top:0} .cats>.cat:only-child{padding-bottom:0}
+.anillo b{font-size:13px}
+/* ventana inferior: se arrastra desde la rayita o el título; en computadora no hay rayita */
+.panel .asa{position:relative; width:auto; height:22px; margin:-8px -16px 0; border-radius:0; background:none; touch-action:none; cursor:grab}
+.panel .asa::before{content:''; position:absolute; left:50%; top:8px; width:38px; height:5px; margin-left:-19px; border-radius:3px; background:var(--linea); transition:background-color .15s,width .15s,margin .15s}
+.panel.arr .asa::before{background:var(--gris); width:46px; margin-left:-23px}
+@media (max-width:1023px){ .panel #hojaC>h2:first-of-type{touch-action:none; -webkit-user-select:none; user-select:none} }
 </style>
 </head>
 <body>
@@ -2323,14 +2349,14 @@ if (typeof module !== 'undefined') module.exports = M;
   }
 
   /* ---------- filas de movimiento ---------- */
-  function etiquetas(m, v, urg) {
+  function etiquetas(m, v, urg, sinCuando) { // sinCuando: el renglón ya dice «Atrasado» o «En 3 días»
     var e = [], o = M.cta(m.origen), d = M.cta(m.destino), plan = m.estado === 'planeado';
     if (M.esMens(m)) e.push('<span class="et z">mensualidad ' + m.mesN + ' de ' + m.mesDe + '</span>');
     else if (M.esCompraMeses(m)) e.push('<span class="et z">' + m.mesDe + ' meses' + (m.conInt ? ' con intereses' : '') + '</span>');
     if ((o && o.tipo === T.TS) || (d && d.tipo === T.TS)) e.push('<span class="et m">no propia</span>');
     else if (M.pctMov(m) < 100) e.push('<span class="et m">compartido</span>');
     if (plan && m.incompleto) e.push('<span class="et r">pago incompleto</span>');
-    else if (v === 'porconf' && !M.esMens(m)) e.push(m.tipo === 'transferencia' ? '<span class="et r">atrasado</span>' : '<span class="et a">por confirmar</span>');
+    else if (sinCuando) { } else if (v === 'porconf' && !M.esMens(m)) e.push(m.tipo === 'transferencia' ? '<span class="et r">atrasado</span>' : '<span class="et a">por confirmar</span>');
     else if (urg && v === 'pend') {
       var n = Math.round((M.parse(m.fecha) - M.parse(M.hoy())) / 864e5);
       if (n === 0) e.push('<span class="et a">hoy</span>'); else if (n === 1) e.push('<span class="et a">mañana</span>'); else if (n <= 7) e.push('<span class="et">en ' + n + ' días</span>');
@@ -2465,6 +2491,12 @@ if (typeof module !== 'undefined') module.exports = M;
     return badge(k[0], k[1]);
   }
 
+  // cuándo toca un pago, en palabras; vacío si falta más de una semana
+  function cuandoPago(m, v) {
+    var n = Math.round((M.parse(m.fecha) - M.parse(M.hoy())) / 864e5);
+    if (v === 'porconf') return m.tipo === 'transferencia' ? '<span class="neg">Atrasado</span>' : '<span class="avi">Por confirmar</span>';
+    return n === 0 ? '<span class="avi">Hoy</span>' : n === 1 ? '<span class="avi">Mañana</span>' : n > 1 && n <= 7 ? 'En ' + n + ' días' : '';
+  }
   function filaMov(m, op) {
     op = op || {};
     var v = M.vista(m), dt = M.parse(m.fecha), o = M.cta(m.origen), d = M.cta(m.destino), monto = +m.monto || 0, cls = '', sig = '', sub, cat = m.categoria;
@@ -2480,10 +2512,11 @@ if (typeof module !== 'undefined') module.exports = M;
     var txt = monto === 0 && m.estado === 'planeado' ? 'por definir' : sig + dinL(monto);
     var fecha = op.sinFecha ? '' : '<small>' + dt.getDate() + ' ' + MES[dt.getMonth()] + '</small>';
     var parte = M.pctMov(m) < 100 ? '<small>tu parte ' + dinL(M.propio(m)) + '</small>' : '';
-    var et = etiquetas(m, v, op.urg);
+    var una = op.urg && m.estado === 'planeado' && !M.esMens(m) && !m.incompleto, cd = una ? cuandoPago(m, v) : '', et = etiquetas(m, v, op.urg, una);
+    if (cd && !/,/.test(sub)) { sub = nom(m.tipo === 'ingreso' || m.tipo === 'abono' ? d : o); cat = ''; } // con «En 3 días» no cabe todo: igual que en Inicio
     return '<div class="fila' + (v === 'no' ? ' no' : '') + (M.esMens(m) || m.noAfecta ? ' ten' : '') + '" role="button" tabindex="0" data-a="mov" data-id="' + esc(m.id) + '">' +
       badgeMov(m) +
-      '<div class="c"><div class="c1">' + esc(titulo) + '</div><div class="c2"><span>' + sub + (cat ? ' · ' + esc(cat) : '') + '</span>' + et + '</div></div>' +
+      '<div class="c"><div class="c1">' + esc(titulo) + '</div><div class="c2' + (una && !et ? ' una' : '') + '"><span>' + (cd ? cd + ' · ' : '') + sub + (cat ? ' · ' + esc(cat) : '') + '</span>' + et + '</div></div>' +
       '<div class="m ' + cls + '">' + txt + fecha + parte + '</div>' +
       (m.estado === 'planeado' && !M.esMens(m) && !op.sinOk ? '<button class="ok" data-a="confirmar" data-id="' + esc(m.id) + '" aria-label="Confirmar ' + esc(m.concepto) + '">' + ICO_OK + '</button>' : '') +
       '</div>';
@@ -2809,12 +2842,17 @@ if (typeof module !== 'undefined') module.exports = M;
   }
   function listaMovs() {
     var l = filtrados();
-    if (!l.length) return '<div class="lista"><div class="vacio">Sin movimientos con estos filtros.</div></div>';
+    if (!l.length) {
+      var f = ui.movs, hayF = f.tipo || f.cta || f.cat || f.est !== 'confirmado';
+      return '<div class="lista"><div class="vacio">' + (f.q.trim() ? '<b>Nada con «' + esc(f.q.trim()) + '»</b>Prueba con otra palabra o cambia de mes.' : hayF ? '<b>Nada con estos filtros</b>en ' + mesNom(f.mes) + '.<button class="btn lin" data-a="limpiaFiltros">Quitar filtros</button>' : '<b>Sin movimientos</b>en ' + mesNom(f.mes) + '.') + '</div></div>';
+    }
     var t = totalesFiltro(l), H = '<div class="sumf"><span>' + l.length + ' movimiento' + (l.length > 1 ? 's' : '') + '</span>' + (t.gas ? '<span>Gastos <b>' + din0(t.gas) + '</b></span>' : '') + (t.ing ? '<span>Ingresos <b class="pos">+' + din0(t.ing) + '</b></span>' : '') + '</div>';
     if (t.tr && (t.gas || t.ing)) H += '<p class="nota" style="margin:-2px 4px 8px">' + (t.tr === 1 ? 'La transferencia no suma: solo mueve' : 'Las ' + t.tr + ' transferencias no suman: solo mueven') + ' dinero entre tus cuentas o pagan tarjetas.</p>';
     H += '<div class="lista">';
-    var dia = '';
-    l.forEach(function (m) { if (m.fecha !== dia) { dia = m.fecha; H += '<div class="dia">' + fch(dia) + '</div>'; } H += filaMov(m, { sinFecha: true }); });
+    var dia = '', h = M.hoy(), ayer = M.addDays(h, -1), pd = {};
+    l.forEach(function (m) { (pd[m.fecha] = pd[m.fecha] || []).push(m); });
+    function nomDia(d) { return d === h ? 'Hoy' : d === ayer ? 'Ayer' : DIAL[M.parse(d).getDay()] + ' ' + +d.slice(8); }
+    l.forEach(function (m) { if (m.fecha !== dia) { dia = m.fecha; var g = pd[dia].length > 1 ? totalesFiltro(pd[dia]).gas : 0; H += '<div class="dia"><span>' + nomDia(dia) + '</span>' + (g > 0.5 ? '<b>−' + din0(g) + '</b>' : '') + '</div>'; } H += filaMov(m, { sinFecha: true }); });
     return H + '</div>';
   }
   function vMovs() {
@@ -2886,7 +2924,7 @@ if (typeof module !== 'undefined') module.exports = M;
     if (Math.abs(b) < 0.5) return Math.abs(a) < 0.5 ? '' : '<span class="dl n">sin datos antes</span>';
     var p = (a - b) / Math.abs(b) * 100, sube = p > 0;
     if (Math.abs(p) < 0.5) return '<span class="dl n">igual</span>';
-    return '<span class="dl ' + ((sube === subeBien) ? 'b' : 'm') + '">' + ico(sube ? 'up' : 'down') + Math.round(Math.abs(p)) + ' %</span>';
+    return '<span class="dl ' + ((sube === subeBien) ? 'b' : 'm') + '">' + ico(sube ? 'up' : 'down') + (Math.abs(p) > 999 ? '+999' : Math.round(Math.abs(p))) + ' %</span>';
   }
   function graficaEvo(cs, f, selDesde) {
     var h = M.hoy(), vals = cs.map(function (c) { if (c.desde > h) return { i: 0, g: 0, fut: 1 }; var r = M.resumenRango(c.desde, c.hasta, f); return { i: r.ing, g: Math.max(0, r.gasNeto), n: r.n }; });
@@ -2906,7 +2944,7 @@ if (typeof module !== 'undefined') module.exports = M;
       var on = c.desde <= selDesde && selDesde <= c.hasta, t = c.t + (c.sub ? '<small>' + c.sub + '</small>' : '');
       return c.ref ? '<button data-a="anIr" data-v="' + c.ref + '"' + (c.mes ? ' data-m="1"' : '') + ' class="' + (on ? 'on' : '') + '" aria-label="Ver ' + esc(c.desde) + '">' + t + '</button>' : '<span class="' + (on ? 'on' : '') + '">' + t + '</span>';
     }).join('');
-    return '<div class="barras"><svg viewBox="0 0 300 102" preserveAspectRatio="none" role="img" aria-label="' + (soloG ? 'Gastos' : 'Ingresos y gastos') + ' por periodo">' + R +
+    return '<div class="barras' + (cs[0] && cs[0].ref ? ' toca' : '') + '"><svg viewBox="0 0 300 102" preserveAspectRatio="none" role="img" aria-label="' + (soloG ? 'Gastos' : 'Ingresos y gastos') + ' por periodo">' + R +
       '<line x1="0" x2="300" y1="100.5" y2="100.5" style="stroke:var(--linea)" stroke-width="1" vector-effect="non-scaling-stroke"/></svg><span class="bmax">' + corto(mx) + '</span></div>' +
       '<div class="evo-x" style="grid-template-columns:repeat(' + n + ',1fr)">' + B + '</div>' +
       '<div class="leyenda" style="margin-top:10px">' + (soloG ? '' : '<span><i style="background:var(--pos)"></i>ingresos</span>') + '<span><i style="background:var(--tinta)"></i>gastos</span>' + (prom > 0 && pasados.length > 1 ? '<span><i class="raya"></i>promedio ' + din0(prom) + '</span>' : '') + '</div>';
@@ -2970,8 +3008,8 @@ if (typeof module !== 'undefined') module.exports = M;
       if (!a.cat && r.fijo && r.vari) H += '<div class="fv"><div class="fv-b"><i style="width:' + (r.fijo / r.gas * 100).toFixed(1) + '%"></i></div><div class="sl-s"><span>Fijos <b>' + din0(r.fijo) + '</b> · ' + Math.round(r.fijo / r.gas * 100) + ' %</span><span>Variables <b>' + din0(r.vari) + '</b></span></div></div>';
       H += items.map(function (it) {
         var prev = r0.cats[M.padreCat(it.k)], pv = !a.cat && prev ? prev.v : (a.cat && prev && prev.subs[it.k] !== undefined ? prev.subs[it.k] : null);
-        var cuerpo = '<div class="lg-t">' + badge(it.gen ? 'tag' : icoCat(it.k), it.col, 's') + '<span>' + esc(it.gen ? 'Sin subcategoría' : it.k) + '</span><b>' + din0(it.v) + '</b><em>' + Math.round(it.v / total * 100) + ' %</em></div><div class="lg-b"><i style="width:' + (it.v / items[0].v * 100).toFixed(1) + '%; background:' + it.col + '"></i></div>' +
-          (pv !== null && hayAntes ? '<div class="lg-d">' + delta(it.v, pv, false) + '</div>' : '');
+        var cuerpo = '<div class="lg-t">' + badge(it.gen ? 'tag' : icoCat(it.k), it.col, 's') + '<span>' + esc(it.gen ? 'Sin subcategoría' : it.k) + '</span><b>' + din0(it.v) + '</b><em>' + Math.round(it.v / total * 100) + ' %</em></div><div class="lg-r"><div class="lg-b"><i style="width:' + (it.v / items[0].v * 100).toFixed(1) + '%; background:' + it.col + '"></i></div>' +
+          (hayAntes ? '<div class="lg-d">' + (pv === null ? '' : Math.abs(pv) < 0.5 ? '<span class="dl n">nuevo</span>' : delta(it.v, pv, false)) + '</div>' : '') + '</div>';
         return it.gen || a.cat === it.k ? '<div class="lg">' + cuerpo + '</div>' : '<button class="lg" data-a="anCatSel" data-v="' + esc(it.k) + '" aria-label="Ver ' + esc(it.k) + '">' + cuerpo + '</button>';
       }).join('');
       if (r.abono) H += '<div class="dato" style="margin-top:6px"><span>Devoluciones y cashback</span><b class="pos">−' + din0(r.abono) + '</b></div><div class="dato"><span>Gasto neto</span><b>' + din0(r.gasNeto) + '</b></div>';
@@ -3006,7 +3044,7 @@ if (typeof module !== 'undefined') module.exports = M;
     H += '<div class="cols"><div class="col">';
     H += '<section class="tarj"><div class="cab"><h2>Panorama</h2><span class="gr" style="font-size:12px">hoy</span></div>' +
       '<div class="duo"><div><span><i style="background:var(--pos)"></i>Efectivo y débito</span><b class="pos">' + din0(p.dinero) + '</b><small>fin de mes ' + din0(q.dinero) + '</small></div>' +
-      '<div><span><i style="background:var(--neg)"></i>Deuda en tarjetas</span><b class="neg">' + din0(p.tarjetas) + '</b><small>' + nTc + ' tarjeta' + (nTc === 1 ? '' : 's') + ' propia' + (nTc === 1 ? '' : 's') + '</small></div></div>' +
+      '<div><span><i style="background:var(--tc)"></i>Deuda en tarjetas</span><b>' + din0(p.tarjetas) + '</b><small>' + nTc + ' tarjeta' + (nTc === 1 ? '' : 's') + ' propia' + (nTc === 1 ? '' : 's') + '</small></div></div>' +
       '<div class="neto"><span>Posición total</span><b class="' + (p.total < 0 ? 'neg' : '') + '">' + dinL(p.total) + '</b></div>' +
       (vf.l.length ? '<div class="ritmo">' + badge('refresh', vf.viejo ? 'var(--aviso)' : 'var(--pos)', 's') + '<p>' + textoVerif(vf) + '</p><button class="btn sec2 chico" data-a="saldos">Actualizar</button></div>' : '') + '</section>';
     // saldos por tipo: barra = hoy, marca = fin de mes
@@ -3026,7 +3064,7 @@ if (typeof module !== 'undefined') module.exports = M;
     function fila(c, c2, m, extra) {
       return '<button class="fila" data-a="cuenta" data-id="' + c.id + '" style="flex-wrap:wrap">' + badgeCta(c) + '<div class="c"><div class="c1">' + nom(c) + (c.ultimos4 ? ' <span class="gr num" style="font-weight:400">' + esc(c.ultimos4) + '</span>' : '') + etNoPropia(c) + (c.revisar ? ' <span class="et a">por confirmar</span>' : '') + '</div><div class="c2">' + c2 + '</div></div><div class="m">' + m + '</div>' + (extra || '') + '</button>';
     }
-    grupo('Dinero', [T.EF, T.DB], function (c) { return fila(c, 'fin de mes ' + dinL(q.sal[c.id]), dinL(p.sal[c.id])); });
+    grupo('Dinero', [T.EF, T.DB], function (c) { return fila(c, dinL(q.sal[c.id]) === dinL(p.sal[c.id]) ? 'igual a fin de mes' : 'fin de mes ' + dinL(q.sal[c.id]), dinL(p.sal[c.id])); });
     grupo('Tarjetas propias', [T.TC], function (c) {
       var deuda = p.sal[c.id], uso = +c.limite > 0 ? deuda / c.limite * 100 : 0, pp = M.pagosPendientes(c.id).filter(function (m) { return !m.incompleto; })[0];
       var cl = uso >= 99.995 ? ' r' : uso > um ? '' : ' v';
@@ -3298,7 +3336,7 @@ if (typeof module !== 'undefined') module.exports = M;
   function cerrar() {
     var h = $('#hoja'), abierta = !h.hidden, q = preg;
     if (abierta) MOV.despide();
-    preg = null; h.hidden = true; $('#hojaC').innerHTML = ''; document.body.style.overflow = ''; ui.borrH = null;
+    preg = null; h.hidden = true; ARR.limpia(); $('#hojaC').innerHTML = ''; document.body.style.overflow = ''; ui.borrH = null;
     $('#app').inert = false; $('#acceso').inert = false;
     if (abierta) enfoca(vuelta);
     if (q && q.no) q.no();
@@ -3307,6 +3345,39 @@ if (typeof module !== 'undefined') module.exports = M;
     if (!preg || !preg.antes) { cerrar(); return; }
     var q = preg; reponHoja(q.antes); if (q.no) q.no();
   }
+  // Bajar la ventana con el dedo hace lo mismo que la X. Mientras se arrastra solo se mueve; se decide al soltar.
+  var ARR = (function () {
+    var a = null, y = 0;
+    function panel() { return $('#hoja .panel'); }
+    function mueve(d) { y = d; panel().style.transform = d ? 'translateY(' + d + 'px)' : ''; $('#hoja .fondo').style.opacity = d ? Math.max(.25, 1 - d / panel().offsetHeight) : ''; }
+    function limpia() { a = null; mueve(0); panel().style.animation = ''; panel().classList.remove('arr'); }
+    function regresa() {
+      var p = panel(), d = y; a = null; mueve(0); p.classList.remove('arr');
+      if (d && p.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) p.animate([{ transform: 'translateY(' + d + 'px)' }, { transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.22,.9,.28,1)' });
+    }
+    document.addEventListener('pointerdown', function (e) {
+      if (a || !e.isPrimary || e.button || !e.target.closest || matchMedia('(min-width:1024px)').matches) return;
+      if (!e.target.closest('#hoja .asa, #hojaC > h2:first-of-type')) return;
+      a = { id: e.pointerId, y0: e.clientY, u: e.clientY, t: e.timeStamp, v: 0 };
+    });
+    document.addEventListener('pointermove', function (e) {
+      if (!a || e.pointerId !== a.id) return;
+      var d = e.clientY - a.y0, dt = e.timeStamp - a.t;
+      if (!a.va) { if (Math.abs(d) < 6) return; a.va = 1; panel().style.animation = 'none'; panel().classList.add('arr'); }
+      if (dt > 0) { a.v = (e.clientY - a.u) / dt; a.u = e.clientY; a.t = e.timeStamp; }
+      mueve(d > 0 ? d : 0);
+    });
+    document.addEventListener('pointerup', function (e) {
+      if (!a || e.pointerId !== a.id) return;
+      var d = y, v = e.timeStamp - a.t > 80 ? 0 : a.v; // si se detuvo antes de soltar, no cuenta como impulso
+      if (!a.va) { a = null; return; }
+      if (d > Math.min(150, panel().offsetHeight * .3) || (d > 40 && v > .6)) { a = null; salir(); if (!$('#hoja').hidden) regresa(); }
+      else regresa();
+    });
+    document.addEventListener('pointercancel', function (e) { if (a && e.pointerId === a.id) regresa(); });
+    ['selectstart', 'dragstart'].forEach(function (n) { document.addEventListener(n, function (e) { if (a) e.preventDefault(); }); }); // con ratón, que no se ponga a seleccionar texto
+    return { limpia: limpia, y: function () { return y; } };
+  })();
   function enfoca(el) { // si la pantalla se redibujó, busca el botón con los mismos datos
     if (el && !el.isConnected) el = $('#vista ' + [].map.call(el.attributes, function (a) { return a.name.indexOf('data-') ? '' : '[' + a.name + '="' + CSS.escape(a.value) + '"]'; }).join(''));
     if (el) el.focus({ preventScroll: true });
@@ -3720,12 +3791,11 @@ if (typeof module !== 'undefined') module.exports = M;
       l.push({ ico: 'sliders', col: 'var(--k8)', t: '¿Tus números no se ven bien?', s: 'Revisa tu ingreso y gastos estimados', a: 'planCfg' });
       return l;
     }
-    var tag = '<em class="hoytag">Hoy, con dinero que ya tienes</em>';
     if (y && y.total > 0.5) {
-      Object.keys(y.dd).forEach(function (id) { l.push({ hoy: 1, ico: 'card', col: 'var(--neg)', t: tag + 'Abona a ' + nomDeuda(P, id), s: 'Te sobra por encima de lo que necesitas para tu mes.', m: din0(y.dd[id]), u: 'una vez' }); });
-      if (y.fondo > 0.5) l.push({ hoy: 1, ico: 'shield', col: 'var(--k6)', t: tag + 'Apártalo para emergencias', s: 'En una cuenta separada, idealmente con rendimiento.', m: din0(y.fondo), u: 'una vez' });
-      if (y.metas > 0.5) l.push({ hoy: 1, ico: 'flag', col: 'var(--k5)', t: tag + 'Apártalo para tus metas', s: 'Actualiza lo ahorrado en cada meta.', m: din0(y.metas), u: 'una vez', a: 'planTab', v: 'metas' });
-      if (y.inv > 0.5) l.push({ hoy: 1, ico: 'trend', col: 'var(--pos)', t: tag + 'Inviértelo', s: 'No lo necesitas para tu mes ni para tus metas.', m: din0(y.inv), u: 'una vez' });
+      Object.keys(y.dd).forEach(function (id) { l.push({ hoy: 1, ico: 'card', col: 'var(--neg)', t: 'Abona a ' + nomDeuda(P, id), s: 'Te sobra por encima de lo que necesitas para tu mes.', m: din0(y.dd[id]), u: 'una vez' }); });
+      if (y.fondo > 0.5) l.push({ hoy: 1, ico: 'shield', col: 'var(--k6)', t: 'Apártalo para emergencias', s: 'En una cuenta separada, idealmente con rendimiento.', m: din0(y.fondo), u: 'una vez' });
+      if (y.metas > 0.5) l.push({ hoy: 1, ico: 'flag', col: 'var(--k5)', t: 'Apártalo para tus metas', s: 'Actualiza lo ahorrado en cada meta.', m: din0(y.metas), u: 'una vez', a: 'planTab', v: 'metas' });
+      if (y.inv > 0.5) l.push({ hoy: 1, ico: 'trend', col: 'var(--pos)', t: 'Inviértelo', s: 'No lo necesitas para tu mes ni para tus metas.', m: din0(y.inv), u: 'una vez' });
     }
     Object.keys(a.dd).forEach(function (id) { var d = P.deudas.filter(function (x) { return x.id === id; })[0]; l.push({ ico: 'card', col: 'var(--neg)', t: 'Abona a ' + nomDeuda(P, id), s: d && d.rev ? 'Además de pagar lo que gastes con ella' : 'Además de tu mensualidad', m: din0(a.dd[id]), u: 'al mes', a: 'cuenta', id: id }); });
     if (a.fondo > 0.5) l.push({ ico: 'shield', col: 'var(--k6)', t: 'Aparta para tu fondo de emergencia', s: 'Llevas ' + din0(P.fondo) + ' de ' + din0(P.hayCaras && P.fondo < P.mini ? P.mini : P.fondoMeta), m: din0(a.fondo), u: 'al mes', a: 'fondo' });
@@ -3738,8 +3808,12 @@ if (typeof module !== 'undefined') module.exports = M;
   }
   function filaAcc(x) {
     var tag = x.a ? 'button' : 'div', at = x.a ? ' data-a="' + x.a + '"' + (x.v ? ' data-v="' + x.v + '"' : '') + (x.id ? ' data-id="' + esc(x.id) + '"' : '') : '';
-    return '<' + tag + ' class="acc' + (x.hoy ? ' hoy' : '') + '"' + at + '>' + badge(x.ico, x.col) + '<div class="c"><b>' + x.t + '</b>' + (x.s ? '<span>' + x.s + '</span>' : '') + '</div>' +
+    return '<' + tag + ' class="acc"' + at + '>' + badge(x.ico, x.col) + '<div class="c"><b>' + x.t + '</b>' + (x.s ? '<span>' + x.s + '</span>' : '') + '</div>' +
       (x.m ? '<strong>' + x.m + (x.u ? '<small>' + x.u + '</small>' : '') + '</strong>' : x.a ? ICO_DER : '') + '</' + tag + '>';
+  }
+  function accs(P) { // lo que se puede hacer hoy va junto, con un solo título
+    var l = accionesPlan(P), hoy = l.filter(function (x) { return x.hoy; });
+    return (hoy.length ? '<div class="hoyb"><em class="hoytag">Hoy, con dinero que ya tienes</em>' + hoy.map(filaAcc).join('') + '</div>' : '') + l.filter(function (x) { return !x.hoy; }).map(filaAcc).join('');
   }
   function guiaPlan(P) {
     var it = [[P.verif.l.length > 0 && P.verif.nunca === 0, 'Actualiza tus saldos reales', 'Escribe lo que ves hoy en tu banco y tus tarjetas.', 'saldos'],
@@ -3810,7 +3884,7 @@ if (typeof module !== 'undefined') module.exports = M;
       '<div class="ph-t">' + badge(fi.ico, fi.col) + '<span>' + fi.t + '</span></div><p class="ph-p">' + fi.r + '</p>' + pasosHTML(P) +
       (P.fase === 'datos' ? '<div class="btns"><button class="btn" data-a="planCfg">Escribir mi ingreso</button></div>' : '') + '</section>';
     if (P.fase === 'datos') return H + A;
-    A += '<section class="tarj"><div class="cab"><h2>Qué hacer</h2><span class="gr" style="font-size:12px">cada mes desde ' + MESL[+P.ym0.slice(5) - 1] + '</span></div><div class="accs">' + accionesPlan(P).map(filaAcc).join('') + '</div></section>';
+    A += '<section class="tarj"><div class="cab"><h2>Qué hacer</h2><span class="gr" style="font-size:12px">cada mes desde ' + MESL[+P.ym0.slice(5) - 1] + '</span></div><div class="accs">' + accs(P) + '</div></section>';
     B += rutaHTML(P) + repartoHTML(P) + indicadores(P) + datosHTML(P);
     return H + '<div class="cols"><div class="col">' + A + '</div><div class="col">' + B + '</div></div>' +
       '<p class="nota legal">Orientación general calculada con tus datos; no sustituye la asesoría de un profesional. Tasas y rendimientos son estimados.</p>';
@@ -4093,8 +4167,8 @@ if (typeof module !== 'undefined') module.exports = M;
       document.body.appendChild(g); p.scrollTop = y;
       var ancho = window.matchMedia && matchMedia('(min-width:1024px)').matches;
       if (ancho) p.style.cssText = 'position:absolute;top:50%;left:50%;bottom:auto;right:auto;width:min(600px,calc(100vw - 48px));max-height:86vh;transform:translate(-50%,-50%);border-radius:20px;padding:14px 26px 26px';
-      p.animate(ancho ? [{ opacity: 1 }, { opacity: 0 }] : [{ transform: 'translateY(0)' }, { transform: 'translateY(100%)' }], { duration: 230, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' });
-      f.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 230, fill: 'forwards' });
+      p.animate(ancho ? [{ opacity: 1 }, { opacity: 0 }] : [{ transform: 'translateY(' + ARR.y() + 'px)' }, { transform: 'translateY(100%)' }], { duration: 230, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' });
+      f.animate([{ opacity: $('#hoja .fondo').style.opacity || 1 }, { opacity: 0 }], { duration: 230, fill: 'forwards' });
       setTimeout(function () { g.remove(); }, 240);
     }
     function monedas(x, y, n, alto) {
@@ -4720,7 +4794,11 @@ if (typeof module !== 'undefined') module.exports = M;
       var dt = sm.parentNode;
       setTimeout(function () { if (dt.classList.contains('sfm') && dt.dataset.k) (ui.plan.ab = ui.plan.ab || {})[dt.dataset.k] = dt.open; else if (dt.classList.contains('mesg')) ui.pagos.ab[dt.dataset.k] = dt.open; else if (dt.dataset.k === 'filt') ui.movs.fab = dt.open; else if (dt.dataset.k === 'anf') ui.an.fab = dt.open; }, 0);
     }
-    var el = e.target.closest ? e.target.closest('[data-a]') : null;
+    var el = e.target.closest ? e.target.closest('[data-a]') : null, gb = !el && e.target.closest ? e.target.closest('.barras.toca svg') : null;
+    if (gb) { // tocar una columna de la gráfica es lo mismo que tocar su nombre
+      var bs = gb.parentNode.nextElementSibling.querySelectorAll('button'), cj = gb.getBoundingClientRect(), bt = bs[Math.max(0, Math.min(bs.length - 1, Math.floor((e.clientX - cj.left) / cj.width * bs.length)))];
+      if (bt) bt.click(); return;
+    }
     if (!el) { if (e.target.classList && e.target.classList.contains('fondo')) salir(); return; }
     var fn = acc[el.dataset.a]; if (fn) { e.preventDefault(); tocado = el; if (!$('#hoja').contains(el)) vuelta = el; fn(el, e); }
   });

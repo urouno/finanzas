@@ -17,6 +17,13 @@ Las animaciones están en `index.html`: el bloque CSS `v8: movimiento` y el mód
 - `repetidos(tipo)` arma «lo de siempre»: conceptos registrados dos veces o más en 120 días; sin fijos, mensualidades ni ajustes.
 - El teclado propio sale solo en pantallas táctiles.
 
+## Listas y ventanas (bloque CSS `v12`)
+
+- **Historial**: cada día es un bloque; su total sale solo si hubo más de un movimiento.
+- **Próximos**: un renglón por pago; `cuandoPago` dice «Atrasado», «Mañana» o «En 3 días».
+- **Análisis**: tocar una columna de *Evolución* equivale a tocar el nombre de ese mes.
+- **Ventana inferior**: se baja arrastrando la rayita o el título (`ARR`) y hace lo mismo que la X.
+
 ## Cuánto puedes gastar hoy
 
 `M.gastoDiario(mes)` es la única cuenta de «al día» de la app: la usan Inicio, Presupuesto y el widget. Toma el menor entre lo que dejan tus ingresos y lo que falta para tu tope general, lo divide entre los días que quedan y estima cómo cerraría el mes a tu ritmo (desde el día 5).
