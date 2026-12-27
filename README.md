@@ -11,6 +11,8 @@ Las animaciones están en `index.html`: el bloque CSS `v8: movimiento` y el mód
 ## Inicio y Registrar
 
 - **Inicio**: la cifra del día con su gráfica, *Lo que sigue* (avisos de bancos, atrasados y próximos pagos en una lista) y un renglón por tema. Los saldos a fin de mes están en Cuentas; el desglose del mes, plegado bajo la gráfica.
+- Cuatro pantallas: Inicio, Movimientos (Historial, Próximos y Análisis), Plan y Cuentas. **Ajustes** se abre con el engrane.
+- **Plan** muestra la prioridad y qué hacer; ruta, reparto, salud y datos van plegados con `plg`, que recuerda cuáles dejaste abiertos.
 - **Registrar** usa `formRapido`; editar un movimiento o revisar un aviso sigue usando `formMov`. Los dos comparten `ajustarBorr`, `calcMov` y `movDeBorr`: un campo nuevo va en ambos formularios.
 - `repetidos(tipo)` arma «lo de siempre»: conceptos registrados dos veces o más en 120 días; sin fijos, mensualidades ni ajustes.
 - El teclado propio sale solo en pantallas táctiles.
