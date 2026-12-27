@@ -8,6 +8,13 @@ La letra (`letra-*.woff2`), el ícono (`icon-*.png`) y `manifest.webmanifest` va
 
 Las animaciones están en `index.html`: el bloque CSS `v8: movimiento` y el módulo `MOV`. Solo adornan lo ya dibujado (no cambian datos ni cálculos) y se apagan con «Reducir movimiento» del teléfono.
 
+## Inicio y Registrar
+
+- **Inicio**: la cifra del día con su gráfica, *Lo que sigue* (avisos de bancos, atrasados y próximos pagos en una lista) y un renglón por tema. Los saldos a fin de mes están en Cuentas; el desglose del mes, plegado bajo la gráfica.
+- **Registrar** usa `formRapido`; editar un movimiento o revisar un aviso sigue usando `formMov`. Los dos comparten `ajustarBorr`, `calcMov` y `movDeBorr`: un campo nuevo va en ambos formularios.
+- `repetidos(tipo)` arma «lo de siempre»: conceptos registrados dos veces o más en 120 días; sin fijos, mensualidades ni ajustes.
+- El teclado propio sale solo en pantallas táctiles.
+
 ## Cuánto puedes gastar hoy
 
 `M.gastoDiario(mes)` es la única cuenta de «al día» de la app: la usan Inicio, Presupuesto y el widget. Toma el menor entre lo que dejan tus ingresos y lo que falta para tu tope general, lo divide entre los días que quedan y estima cómo cerraría el mes a tu ritmo (desde el día 5).
@@ -35,7 +42,7 @@ Si tu Apps Script solo guarda ajustes que ya conoce, la app lo detecta: conserva
 
 ## Avisos de bancos (registro automático)
 
-`apps-script/Avisos.gs` lee los correos de los bancos cada 10 minutos, recibe los SMS que manda un atajo del iPhone y los anota en la pestaña `Avisos`. Nunca escribe en `Movimientos`. La app los muestra en Inicio › *Detectados por tus bancos*; al aceptar uno crea el movimiento (`id` que empieza con `av-`), confirma el pago planeado que coincide o reconoce que ya estaba registrado.
+`apps-script/Avisos.gs` lee los correos de los bancos cada 10 minutos, recibe los SMS que manda un atajo del iPhone y los anota en la pestaña `Avisos`. Nunca escribe en `Movimientos`. La app los muestra en Inicio › *Lo que sigue*; al aceptar uno crea el movimiento (`id` que empieza con `av-`), confirma el pago planeado que coincide o reconoce que ya estaba registrado.
 
 - Instalación paso a paso: `apps-script/GUIA.md`.
 - Para agregar un banco o corregir un formato: listas `AV_CORREO` y `AV_SMS` de `Avisos.gs`.
