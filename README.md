@@ -8,6 +8,12 @@ La letra (`letra-*.woff2`), el ícono (`icon-*.png`) y `manifest.webmanifest` va
 
 Las animaciones están en `index.html`: el bloque CSS `v8: movimiento` y el módulo `MOV`. Solo adornan lo ya dibujado (no cambian datos ni cálculos) y se apagan con «Reducir movimiento» del teléfono.
 
+## Cuánto puedes gastar hoy
+
+`M.gastoDiario(mes)` es la única cuenta de «al día» de la app: la usan Inicio, Presupuesto y el widget. Toma el menor entre lo que dejan tus ingresos y lo que falta para tu tope general, lo divide entre los días que quedan y estima cómo cerraría el mes a tu ritmo (desde el día 5).
+
+Color: ámbar solo avisa, rojo solo marca problemas; el gasto variable usa `--vari` (gris). Las listas van sin centavos (`dinL`); el monto exacto está al abrir cada movimiento.
+
 ## Plan financiero (Plan › Mi plan · Metas · Presupuesto)
 
 - **Saldos reales**: en vez de exigir que registres cada gasto, puedes escribir el saldo que ves en tu banco (débito, efectivo, tarjetas, préstamos). La diferencia se guarda como un movimiento con `fuente: 'ajuste'`:
