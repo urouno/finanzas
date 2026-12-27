@@ -60,6 +60,6 @@ En tu próxima compra con DiDi Card debe aparecer un renglón nuevo en la pesta�
 
 ## Si algo falla
 
-- **La app no muestra avisos:** repite el paso 4.3 y revisa Cuentas › Avisos de tus bancos.
+- **La app no muestra avisos:** repite el paso 4.3 y revisa Ajustes (engrane) › Avisos de tus bancos.
 - **Un aviso sale como «no se entendió»:** el banco cambió su formato; hay que ajustar `Avisos.gs`.
 - **Quieres apagarlo:** ejecuta **desactivarAvisos** y borra la automatización del iPhone.

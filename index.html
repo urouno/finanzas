@@ -849,7 +849,7 @@ details[open]>:not(summary){animation:abre .28s var(--suave)}
   body.en-registro #nav #fab{background:var(--sup2); color:var(--gris)} }
 @media (max-width:1023px){
   #vista{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 100px)}
-  #nav{grid-template-columns:minmax(max-content,1fr) minmax(max-content,1.35fr) 52px repeat(3,minmax(max-content,1fr)); column-gap:clamp(2px,1vw,8px)}
+  #nav{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 52px repeat(2,minmax(0,1fr)); column-gap:clamp(2px,1vw,8px)}
   #nav #fab{position:static; width:52px; height:46px; min-height:46px; padding:0; border-radius:16px; color:#fff; box-shadow:none}
   body.en-registro #nav #fab{display:grid} /* sin esto la barra se recorre al abrir Registrar */
   #nav #fab svg{width:25px; height:25px; stroke-width:2.3}
@@ -890,18 +890,28 @@ details[open]>:not(summary){animation:abre .28s var(--suave)}
 @media (max-height:830px){ .tec button{min-height:40px} .mto-c{min-height:48px} .grp.mto{padding:0} .fm:has(.tec) .res:not(:has(.neg)){display:none} .fm:not(:has(.monto:focus)):has(.extra[open]) .res{display:block!important} }
 /* el teclado propio cede su lugar cuando se escribe texto o se abren las opciones */
 .fm:has(input:not(.monto):focus) .tec,.fm:has(.extra[open]):not(:has(.monto:focus)) .tec{display:none}
+
+/* ===== v11: cuatro pantallas, engrane y detalle plegado ===== */
+.top-b{display:flex; align-items:center; gap:8px; flex:none}
+#engrane{width:44px; height:44px; margin:-6px -8px -6px 0; display:grid; place-items:center; border-radius:14px; color:var(--gris)} #engrane .ic{width:23px; height:23px; stroke-width:1.7} #engrane.on{color:var(--marca); background:var(--pos-s)}
+.perr{display:flex; align-items:center; gap:8px; margin-bottom:12px} .perr select{width:120px; padding-left:16px; flex:none; min-height:48px; border-radius:99px; font-size:16px; font-weight:600}
+.perr .mesnav{flex:1; min-width:0; max-width:none; margin:0} .perr .mesnav b{min-width:0; text-align:center; font-size:15px; line-height:1.2} .perr:has(select:only-child) select{width:100%}
+.plegable>summary .val{margin-left:auto; font-size:13px; font-weight:500; color:var(--gris); text-align:right} .plegable>summary:has(.val)::after{margin-left:4px; flex:none}
+.col>.plegable{margin:0 0 10px}
+.desg .ver{margin-top:8px}
+@media (max-width:389px){ #nav{grid-template-columns:minmax(0,1fr) max-content 52px minmax(0,1fr) minmax(0,1fr); column-gap:6px} .tabs button{white-space:nowrap; padding-left:4px; padding-right:4px} }
+@media (max-width:340px){ #top h1{font-size:18px} #top{gap:6px} .top-b{gap:4px} .tabs button{font-size:13px} .tabs .cnt{padding:0 5px} }
 </style>
 </head>
 <body>
 <div id="app">
-  <header id="top"><h1 id="titulo">Inicio</h1><button id="sync" class="e-local" data-a="conexion" aria-label="Estado de sincronización"><i></i>…</button></header>
+  <header id="top"><h1 id="titulo">Inicio</h1><div class="top-b"><button id="sync" class="e-local" data-a="conexion" aria-label="Estado de sincronización"><i></i>…</button><button id="engrane" data-a="ir" data-v="ajustes" aria-label="Ajustes"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8l1 2.7 2 .8 2.6-1.2 1.3 1.3-1.2 2.6.8 2 2.7 1v2l-2.7 1-.8 2 1.2 2.6-1.3 1.3-2.6-1.2-2 .8-1 2.7h-2l-1-2.7-2-.8-2.6 1.2-1.3-1.3 1.2-2.6-.8-2-2.7-1v-2l2.7-1 .8-2-1.2-2.6 1.3-1.3 2.6 1.2 2-.8 1-2.7z" transform="translate(.97 0) scale(.92) translate(0 1)"/></svg></button></div></header>
   <main id="vista"></main>
   <nav id="nav" aria-label="Pantallas">
     <button data-a="ir" data-v="inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>Inicio</button>
     <button data-a="ir" data-v="movs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>Movimientos</button>
     <button id="fab" data-a="ir" data-v="registrar" aria-label="Registrar movimiento"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="fab-t">Registrar</span></button>
     <button data-a="ir" data-v="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12l6.5-6.5M16 5.5h2.5V8"/></svg>Plan</button>
-    <button data-a="ir" data-v="analisis"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11M10 20V5M16 20v-6M21 20H3"/></svg>Análisis</button>
     <button data-a="ir" data-v="cuentas"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg>Cuentas</button>
   </nav>
 </div>
@@ -914,7 +924,7 @@ details[open]>:not(summary){animation:abre .28s var(--suave)}
   <label class="campo"><span>Clave</span><input name="clave" type="password" autocomplete="off"></label>
   <div class="err" hidden></div>
   <div class="btns"><button class="btn" data-a="conectar">Conectar</button><button class="btn lin" data-a="local">Usar sin conexión en este dispositivo</button></div>
-  <p class="nota">Sin conexión, los datos se guardan solo en este dispositivo. Puedes conectarla después desde Cuentas y ajustes.</p>
+  <p class="nota">Sin conexión, los datos se guardan solo en este dispositivo. Puedes conectarla después desde Ajustes, en el engrane de arriba.</p>
 </div></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
@@ -2090,7 +2100,7 @@ var M = (function () {
     if (P.fase === 'estabilizar') add(90, 'estabilizar', 'alerta', 'speed', 'Gastas más de lo que entra', 'En un mes normal te faltan ' + fmt0(-P.L) + '. ' + (P.topVar[0] ? 'Empieza por ' + P.topVar[0].cat + ': hoy se lleva ' + fmt0(P.topVar[0].v) + ' al mes.' : 'Recorta primero tu gasto variable.'));
     var rt = ritmoMes(ym), gd = gastoDiario(ym);
     if (gd) {
-      if (gd.libre < 0) add(88, 'ritmo', 'alerta', 'speed', gd.porTope ? 'Ya pasaste tu tope del mes' : 'Este mes ya no hay margen', 'Te pasaste ' + fmt0(-gd.libre) + '. ' + (gd.porTope ? 'Quedan ' + gd.restan + (gd.restan === 1 ? ' día' : ' días') + ': solo lo indispensable.' : 'Lo que gastes en los próximos ' + gd.restan + (gd.restan === 1 ? ' día' : ' días') + ' saldrá de tus ahorros o de una tarjeta: solo lo indispensable.'));
+      if (gd.libre < 0) add(88, 'ritmo', 'alerta', 'speed', gd.porTope ? 'Ya pasaste tu tope del mes' : 'Este mes ya no hay margen', 'Te pasaste ' + fmt0(-gd.libre) + '. ' + (gd.porTope ? '' + (gd.restan === 1 ? 'Queda 1 día' : 'Quedan ' + gd.restan + ' días') + ': solo lo indispensable.' : 'Lo que gastes en los próximos ' + gd.restan + (gd.restan === 1 ? ' día' : ' días') + ' saldrá de tus ahorros o de una tarjeta: solo lo indispensable.'));
       else if (gd.pasa) add(66, 'ritmo', 'alerta', 'speed', 'Baja el ritmo a ' + fmt0(gd.dia) + ' al día', 'Vas gastando ' + fmt0(gd.vas) + ' diarios y así no llegas. Con ' + fmt0(gd.dia) + ' al día cierras el mes ' + (gd.porTope ? 'dentro de tu tope.' : 'sin tocar tu ahorro.'));
       else add(44, 'ritmo', 'logro', 'speed', 'Hoy puedes gastar hasta ' + fmt0(gd.dia), (gd.hay && gd.vas > 0 ? 'Vas bien: llevas ' + fmt0(gd.vas) + ' al día. ' : '') + 'Te quedan ' + fmt0(gd.libre) + ' para ' + gd.restan + (gd.restan === 1 ? ' día' : ' días') + '.');
     }
@@ -2187,7 +2197,7 @@ if (typeof module !== 'undefined') module.exports = M;
   var DIA = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
   var DIAL = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
   var TIPOS = { efectivo: 'Efectivo', debito: 'Débito', tc: 'Tarjeta de crédito propia', tc_compartida: 'Tarjeta compartida (no propia)', prestamo_fijo: 'Préstamo con mensualidad fija', prestamo_var: 'Préstamo con monto variable', persona: 'Persona' };
-  var NOMV = { inicio: 'Inicio', registrar: 'Registrar', movs: 'Movimientos', plan: 'Mi plan', analisis: 'Análisis', cuentas: 'Cuentas y ajustes' };
+  var NOMV = { inicio: 'Inicio', registrar: 'Registrar', movs: 'Movimientos', plan: 'Mi plan', cuentas: 'Cuentas', ajustes: 'Ajustes' };
   var NOMT_PLAN = { plan: 'Mi plan', metas: 'Metas', pres: 'Presupuesto' };
   // la pestaña se recuerda solo mientras la app está abierta: al recargar sigues donde estabas y al abrirla de nuevo empieza en Inicio
   var VISTA = 'fin.vista.v1';
@@ -2197,7 +2207,7 @@ if (typeof module !== 'undefined') module.exports = M;
       var g = JSON.parse(sessionStorage.getItem(VISTA)) || {};
       if (NOMV[g.v]) ui.vista = g.v;
       if (NOMT_PLAN[g.plan]) ui.plan.tab = g.plan;
-      if (g.movs === 'prox') ui.movs.tab = g.movs;
+      if (g.movs === 'prox' || g.movs === 'an') ui.movs.tab = g.movs;
     } catch (e) { }
   }
   var ICO_DER = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
@@ -2281,7 +2291,7 @@ if (typeof module !== 'undefined') module.exports = M;
     M.tomarLog(); M.regenerar(); migrar(); encolar(M.tomarLog());
     guardarLocal();
   }
-  function migrar() { var c = M.migrarCategorias(); if (c && c.length) setTimeout(function () { toast('Categorías reorganizadas: revisa Cuentas › Categorías'); }, 400); }
+  function migrar() { var c = M.migrarCategorias(); if (c && c.length) setTimeout(function () { toast('Categorías reorganizadas: revisa Ajustes › Categorías'); }, 400); }
   function sincronizar() {
     if (!cfg.url || red.activo) return;
     if (red.pausa) { programarSync(1000); return; } // hay una pregunta abierta sobre esta hoja: se intenta después
@@ -2505,8 +2515,8 @@ if (typeof module !== 'undefined') module.exports = M;
       '<small class="' + (pb.restante < 0 ? 'neg' : '') + '">' + (pb.restante >= 0 ? 'Quedan ' + din0(pb.restante) : 'Te pasas por ' + din0(-pb.restante)) + '</small></div></div>';
     var gd = conRitmo && pb.general ? M.gastoDiario(pb.ym) : null, R = pb.ritmo, tx = '';
     if (gd && pb.restante > 0) tx = gd.libre < 0 ? 'Tu tope tiene espacio, pero ya comprometiste <b class="num">' + din0(-gd.libre) + '</b> más de lo que entra este mes.'
-      : 'Quedan <b>' + gd.restan + (gd.restan === 1 ? ' día' : ' días') + '</b>: puedes gastar <b class="num">' + din0(gd.dia) + ' al día</b>' + (gd.porTope ? ' para no pasarte.' : '. Es lo que dejan tus ingresos.');
-    else if (conRitmo && R.restan > 0 && R.pasados > 0 && pb.tope > 0) tx = pb.restante > 0 ? 'Quedan <b>' + R.restan + (R.restan === 1 ? ' día' : ' días') + '</b>: ' + (pb.general ? '' : 'en tus categorías con tope ') + 'puedes gastar <b class="num">' + din0(pb.restante / R.restan) + ' al día</b> para no pasarte.' : 'Ya usaste todo el presupuesto y quedan <b>' + R.restan + (R.restan === 1 ? ' día' : ' días') + '</b>.';
+      : (gd.restan === 1 ? 'Queda <b>' : 'Quedan <b>') + gd.restan + (gd.restan === 1 ? ' día' : ' días') + '</b>: puedes gastar <b class="num">' + din0(gd.dia) + ' al día</b>' + (gd.porTope ? ' para no pasarte.' : '. Es lo que dejan tus ingresos.');
+    else if (conRitmo && R.restan > 0 && R.pasados > 0 && pb.tope > 0) tx = pb.restante > 0 ? (R.restan === 1 ? 'Queda <b>' : 'Quedan <b>') + R.restan + (R.restan === 1 ? ' día' : ' días') + '</b>: ' + (pb.general ? '' : 'en tus categorías con tope ') + 'puedes gastar <b class="num">' + din0(pb.restante / R.restan) + ' al día</b> para no pasarte.' : 'Ya usaste todo el presupuesto y quedan <b>' + R.restan + (R.restan === 1 ? ' día' : ' días') + '</b>.';
     if (tx) H += '<div class="ritmo">' + badge('speed', col, 's') + '<p>' + tx + '</p></div>';
     return H;
   }
@@ -2597,7 +2607,7 @@ if (typeof module !== 'undefined') module.exports = M;
     var pctF = r.ingresos > 0 ? r.fijoTotal / r.ingresos * 100 : 0, dif = r2(r.ingresos - r.fijoTotal);
     var rp = M.resumenMes(M.addMonths(ym + '-01', -1, 1).slice(0, 7));
     var gd = M.gastoDiario(ym), rgH = ritmoGasto(ym, gd), msg = '';
-    if (gd) msg = gd.libre < 0 ? (gd.porTope ? 'Ya pasaste tu tope por <b class="num">' + din0(-gd.libre) + '</b>. Quedan ' + gd.restan + (gd.restan === 1 ? ' día' : ' días') + '.' : 'Ya comprometiste <b class="num">' + din0(-gd.libre) + '</b> más de lo que entra. Quedan ' + gd.restan + (gd.restan === 1 ? ' día' : ' días') + ': lo que gastes sale de ahorros o de la tarjeta.')
+    if (gd) msg = gd.libre < 0 ? (gd.porTope ? 'Ya pasaste tu tope por <b class="num">' + din0(-gd.libre) + '</b>. ' + (gd.restan === 1 ? 'Queda 1 día' : 'Quedan ' + gd.restan + ' días') + '.' : 'Ya comprometiste <b class="num">' + din0(-gd.libre) + '</b> más de lo que entra. ' + (gd.restan === 1 ? 'Queda 1 día' : 'Quedan ' + gd.restan + ' días') + ': lo que gastes sale de ahorros o de la tarjeta.')
       : gd.pasa ? 'Vas en <b class="num">' + din0(gd.vas) + '</b> al día. Así ' + (gd.porTope ? 'pasas tu tope' : 'se acaba tu margen') + ' el <b>' + +gd.diaPasa.slice(8) + ' de ' + mes + '</b>.'
       : gd.hay && gd.vas > 0 ? 'Vas en <b class="num">' + din0(gd.vas) + '</b> al día: cerrarías el mes con <b class="num">' + din0(gd.sobra) + '</b> ' + (gd.porTope ? 'sin usar de tu tope.' : 'libres.')
       : 'Te quedan <b class="num">' + din0(gd.libre) + '</b> para ' + gd.restan + (gd.restan === 1 ? ' día.' : ' días.');
@@ -2620,7 +2630,7 @@ if (typeof module !== 'undefined') module.exports = M;
       (r.perPag ? dato('— incluye entregado a personas', din(r.perPag), 'gr') : '') +
       (r.abonos ? dato('Devoluciones y abonos', din(-r.abonos), 'pos') : '') +
       dato('Presupuesto para variables', din(r.presupuestoVar), r.presupuestoVar < 0 ? 'neg' : 'pos') +
-      (rp.varConf ? dato('Variables del mes pasado', din(rp.varConf), 'gr') : '') + '</div></details></section>';
+      (rp.varConf ? dato('Variables del mes pasado', din(rp.varConf), 'gr') : '') + '</div><button class="ver" data-a="ir" data-v="analisis">Ver en qué se va tu dinero' + ICO_DER + '</button></details></section>';
     H += '</div><div class="col">';
 
     // ---- 2. Lo que sigue: avisos de bancos, atrasados y próximos pagos en una sola lista ----
@@ -2809,8 +2819,9 @@ if (typeof module !== 'undefined') module.exports = M;
   }
   function vMovs() {
     var f = ui.movs, atras = M.alertas().filter(function (a) { return a.m && a.clase !== 'ingreso'; }).length;
-    var H = '<div class="seg tabs" role="tablist">' + [['hist', 'Historial'], ['prox', 'Próximos']].map(function (x) { return '<button type="button" role="tab" data-a="movsTab" data-v="' + x[0] + '" class="' + (f.tab === x[0] ? 'on' : '') + '" aria-selected="' + (f.tab === x[0]) + '">' + x[1] + (x[0] === 'prox' && atras ? ' <span class="cnt">' + atras + '</span>' : '') + '</button>'; }).join('') + '</div>';
+    var H = '<div class="seg tabs" role="tablist">' + [['hist', 'Historial'], ['prox', 'Próximos'], ['an', 'Análisis']].map(function (x) { return '<button type="button" role="tab" data-a="movsTab" data-v="' + x[0] + '" class="' + (f.tab === x[0] ? 'on' : '') + '" aria-selected="' + (f.tab === x[0]) + '">' + x[1] + (x[0] === 'prox' && atras ? ' <span class="cnt">' + atras + '</span>' : '') + '</button>'; }).join('') + '</div>';
     if (f.tab === 'prox') return H + vPagos();
+    if (f.tab === 'an') return H + vAnalisis();
     var act = [], nf = 0;
     if (f.tipo) { act.push(TIPOM.filter(function (x) { return x[0] === f.tipo; })[0][1].toLowerCase()); nf++; }
     if (f.est !== 'confirmado') { act.push({ planeado: 'planeados', no_realizado: 'no realizados', todos: 'todos los estados' }[f.est]); nf++; }
@@ -2912,9 +2923,9 @@ if (typeof module !== 'undefined') module.exports = M;
     var hastaEf = p.hasta > h ? h : p.hasta, fut = p.desde > h, q = anterior(a.per, p, hastaEf);
     var r = M.resumenRango(p.desde, p.hasta, f), r0 = M.resumenRango(q.desde, q.hasta, f), H = '', soloG = !!a.cat, hayAntes = r0.n > 0;
     var dlt = function (x, y, b) { return hayAntes ? delta(x, y, b) : ''; };
-    H += '<div class="seg" role="group" aria-label="Periodo">' + PERA.map(function (x) { return '<button type="button" data-a="anPer" data-v="' + x[0] + '" class="' + (a.per === x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div>';
-    if (a.per === 'rango') H += '<div class="dos rango"><label class="campo"><span>Desde</span><input type="date" data-c="anDesde" value="' + a.desde + '"></label><label class="campo"><span>Hasta</span><input type="date" data-c="anHasta" value="' + a.hasta + '"></label></div>';
-    else H += '<div class="mesnav"><button data-a="anNav" data-d="-1" aria-label="Periodo anterior">' + ICO_IZQ + '</button><b' + (a.per === 'semana' ? ' class="nt"' : '') + '>' + nombrePer(a.per, p) + '</b><button data-a="anNav" data-d="1" aria-label="Periodo siguiente">' + ICO_DER + '</button></div>';
+    H += '<div class="perr"><select data-c="anPer" aria-label="Periodo">' + optL(PERA, a.per) + '</select>';
+    if (a.per === 'rango') H += '</div><div class="dos rango"><label class="campo"><span>Desde</span><input type="date" data-c="anDesde" value="' + a.desde + '"></label><label class="campo"><span>Hasta</span><input type="date" data-c="anHasta" value="' + a.hasta + '"></label></div>';
+    else H += '<div class="mesnav"><button data-a="anNav" data-d="-1" aria-label="Periodo anterior">' + ICO_IZQ + '</button><b' + (a.per === 'semana' ? ' class="nt"' : '') + '>' + nombrePer(a.per, p) + '</b><button data-a="anNav" data-d="1" aria-label="Periodo siguiente">' + ICO_DER + '</button></div></div>';
     // filtros (cuenta y categoría) en un desplegable; los activos se ven como etiquetas que se quitan con un toque
     var chips = (a.cta ? '<button class="chip s on" data-a="anQuita" data-v="cta">' + nomId(a.cta) + ' ' + ICO_X + '</button>' : '') + (a.cat ? '<button class="chip s on" data-a="anQuita" data-v="cat">' + esc(a.cat) + ' ' + ICO_X + '</button>' : '');
     H += '<details class="filt"' + (a.fab ? ' open' : '') + ' data-k="anf"><summary><span>' + (chips ? 'Filtros' : 'Filtrar por cuenta o categoría') + '</span></summary><div class="filtros">' +
@@ -2972,7 +2983,23 @@ if (typeof module !== 'undefined') module.exports = M;
     return H + '</div></div>';
   }
 
-  /* ---------- Cuentas y ajustes ---------- */
+  /* ---------- Ajustes (engrane) ---------- */
+  function vAjustes() {
+    var h = M.hoy();
+    function aj(a, k, t, s) { return '<button class="fila" data-a="' + a + '">' + badge(k, 'var(--k8)') + '<div class="c"><div class="c1">' + t + '</div><div class="c2">' + s + '</div></div><div class="m gr">' + ICO_DER + '</div></button>'; }
+    return '<div class="angosto"><div class="sec"><span>Tu dinero</span></div><div class="lista">' +
+      aj('planCfg', 'target', 'Plan financiero', 'Ingreso, gastos, fondo de emergencia y tasas') +
+      aj('fijos', 'repeat', 'Gastos e ingresos fijos', S.fijos.filter(function (f) { return f.activa; }).length + ' plantillas activas') +
+      aj('presupuestos', 'pie', 'Presupuesto', (function () { var pb = M.presupuestoMes(h.slice(0, 7)); return pb.hay ? (pb.general ? 'General de ' + din0(pb.general.tope) : '') + (pb.general && pb.lineas.length ? ' · ' : '') + (pb.lineas.length ? pb.lineas.length + ' categorías con tope' : '') : 'Sin definir'; })()) +
+      aj('categorias', 'tag', 'Categorías', S.ajustes.cat_gasto.length + ' de gasto · ' + S.ajustes.cat_sub.length + ' subcategorías') + '</div>' +
+      '<div class="sec"><span>La app</span></div><div class="lista">' +
+      aj('parametros', 'sliders', 'Parámetros y apariencia', 'Porcentaje compartido, alerta de uso, tema') +
+      aj('avisosCfg', 'alert', 'Avisos de tus bancos', av.on ? 'Activos: correos y SMS' : 'Registra solo lo que avisan tus bancos') +
+      aj('conexion', 'cloud', 'Conexión y clave de acceso', cfg.url ? 'Conectada a tu hoja de Google' : 'Sin conectar: datos solo en este dispositivo') +
+      aj('respaldo', 'save', 'Respaldo', 'Descargar o cargar un archivo JSON') + '</div></div>';
+  }
+
+  /* ---------- Cuentas ---------- */
   function vCuentas() {
     var h = M.hoy(), p = M.posicion(null), q = M.posicion(M.finMes(h)), um = +S.ajustes.umbral_uso || 40, H = '', nTc = ctas([T.TC]).length;
     var vf = M.verifSaldos();
@@ -2991,6 +3018,7 @@ if (typeof module !== 'undefined') module.exports = M;
           '<div class="sl-b"><i style="width:' + Math.abs(f[1]) / ms * 100 + '%; background:' + f[3] + '"></i><u style="left:' + Math.min(100, Math.abs(f[2]) / ms * 100) + '%"></u></div>' +
           '<div class="sl-s"><span>Fin de mes</span><b>' + din0(f[2]) + '</b></div></div>';
       }).join('') + '</div></details>';
+    H += '</div><div class="col">';
     function grupo(tit, tipos, fn) {
       var l = ctas(tipos); if (!l.length) return;
       H += '<div class="sec"><span>' + tit + '</span><span class="cnt n">' + l.length + '</span></div><div class="lista">' + l.map(fn).join('') + '</div>';
@@ -3014,17 +3042,6 @@ if (typeof module !== 'undefined') module.exports = M;
     var arch = S.cuentas.filter(function (c) { return c.archivada; });
     H += '<div class="btns"><button class="btn sec2" data-a="nuevaCuenta">Dar de alta una cuenta</button></div>';
     if (arch.length) H += '<details class="plegable"><summary>Archivadas <span class="cnt n">' + arch.length + '</span></summary><div class="lista">' + arch.map(function (c) { return '<button class="fila ten" data-a="editarCuenta" data-id="' + c.id + '">' + badgeCta(c) + '<div class="c"><div class="c1">' + nom(c) + '</div><div class="c2">' + TIPOS[c.tipo] + '</div></div></button>'; }).join('') + '</div></details>';
-    function aj(a, k, t, s) { return '<button class="fila" data-a="' + a + '">' + badge(k, 'var(--k8)') + '<div class="c"><div class="c1">' + t + '</div><div class="c2">' + s + '</div></div><div class="m gr">' + ICO_DER + '</div></button>'; }
-    H += '</div><div class="col">';
-    H += '<div class="sec"><span>Ajustes</span></div><div class="lista">' +
-      aj('planCfg', 'target', 'Plan financiero', 'Ingreso, gastos, fondo de emergencia y tasas') +
-      aj('fijos', 'repeat', 'Gastos e ingresos fijos', S.fijos.filter(function (f) { return f.activa; }).length + ' plantillas activas') +
-      aj('presupuestos', 'pie', 'Presupuesto', (function () { var pb = M.presupuestoMes(h.slice(0, 7)); return pb.hay ? (pb.general ? 'General de ' + din0(pb.general.tope) : '') + (pb.general && pb.lineas.length ? ' · ' : '') + (pb.lineas.length ? pb.lineas.length + ' categorías con tope' : '') : 'Sin definir'; })()) +
-      aj('categorias', 'tag', 'Categorías', S.ajustes.cat_gasto.length + ' de gasto · ' + S.ajustes.cat_sub.length + ' subcategorías') +
-      aj('parametros', 'sliders', 'Parámetros y apariencia', 'Porcentaje compartido, alerta de uso, tema') +
-      aj('avisosCfg', 'alert', 'Avisos de tus bancos', av.on ? 'Activos: correos y SMS' : 'Registra solo lo que avisan tus bancos') +
-      aj('conexion', 'cloud', 'Conexión y clave de acceso', cfg.url ? 'Conectada a tu hoja de Google' : 'Sin conectar: datos solo en este dispositivo') +
-      aj('respaldo', 'save', 'Respaldo', 'Descargar o cargar un archivo JSON') + '</div>';
     return H + '</div></div>';
   }
 
@@ -3730,27 +3747,27 @@ if (typeof module !== 'undefined') module.exports = M;
       [P.metas.length > 0, 'Agrega tus metas', 'Casa, auto, boda… con su costo y para cuándo.', 'metaNueva']];
     var n = it.filter(function (x) { return x[0]; }).length;
     if (n === 3) return '';
-    return '<section class="tarj guia"><div class="cab"><h2>Arma tu plan en 3 pasos</h2><span class="et">' + n + ' de 3</span></div>' + it.map(function (x, i) {
-      return '<button class="acc' + (x[0] ? ' hecho' : '') + '" data-a="' + x[3] + '"><span class="pt">' + (x[0] ? ICO_OK : i + 1) + '</span><div class="c"><b>' + x[1] + '</b><span>' + x[2] + '</span></div>' + (x[0] ? '' : ICO_DER) + '</button>';
-    }).join('') + '</section>';
+    var s = it.filter(function (x) { return !x[0]; })[0]; // solo el que sigue
+    return '<div class="lista"><button class="fila" data-a="' + s[3] + '">' + badge({ saldos: 'refresh', planCfg: 'sliders', metaNueva: 'flag' }[s[3]], 'var(--gris)') + '<div class="c"><div class="c1">' + s[1] + '</div><div class="c2">Arma tu plan, ' + (n + 1) + ' de 3. ' + s[2] + '</div></div>' + ICO_DER + '</button></div>';
   }
+  function plg(k, t, val, cuerpo) { return '<details class="plegable sfm" data-k="' + k + '"' + (ui.plan.ab && ui.plan.ab[k] ? ' open' : '') + '><summary><span>' + t + '</span>' + (val ? '<span class="val">' + val + '</span>' : '') + '</summary><div class="tarj">' + cuerpo + '</div></details>'; }
   function repartoHTML(P) {
     var a = P.mes0, it = [['Gastos fijos', P.F, 'var(--tinta)'], ['Gasto variable', P.V, 'var(--vari)'], ['Pagos de deudas', a.sched, 'var(--prest)'], ['Abono extra a deudas', a.deuda, 'var(--neg)'], ['Fondo de emergencia', a.fondo, 'var(--k6)'], ['Metas', a.metas, 'var(--k5)'], ['Inversión', a.inv, 'var(--pos)']]
       .filter(function (x) { return x[1] > 0.5; });
     var usado = it.reduce(function (s, x) { return s + x[1]; }, 0), tot = Math.max(P.I, usado, 1), falta = r2(usado - P.I);
-    return '<section class="tarj"><div class="cab"><h2>Cómo repartir tu ingreso</h2><span class="gr" style="font-size:12px">' + din0(P.I) + ' al mes</span></div>' +
+    return plg('reparto', 'Cómo repartir tu ingreso', din0(P.I) + ' al mes',
       '<div class="rep" role="img" aria-label="' + it.map(function (x) { return x[0] + ' ' + din0(x[1]); }).join(', ') + '">' + it.map(function (x) { return '<i style="width:' + (x[1] / tot * 100).toFixed(2) + '%; background:' + x[2] + '"></i>'; }).join('') + '</div>' +
       it.map(function (x) { return '<div class="rep-l"><span><i style="background:' + x[2] + '"></i>' + x[0] + '</span><b>' + din0(x[1]) + '</b><em>' + (P.I > 0 ? Math.round(x[1] / P.I * 100) + ' %' : '') + '</em></div>'; }).join('') +
-      (falta > 0.5 ? '<div class="banda r" style="margin:10px 0 0">Tus gastos superan tu ingreso por <b class="num">' + din0(falta) + '</b> al mes.</div>' : '') + '</section>';
+      (falta > 0.5 ? '<div class="banda r" style="margin:10px 0 0">Tus gastos superan tu ingreso por <b class="num">' + din0(falta) + '</b> al mes.</div>' : '') + '');
   }
   function indicadores(P) {
     var mp = P.I > 0 ? P.L / P.I * 100 : 0, nl = { sana: ['v', 'sana', 'pos'], moderada: ['a', 'moderada', 'aviso'], alta: ['r', 'alta', 'neg'] }[P.nivel];
-    return '<section class="tarj"><div class="cab"><h2>Tu salud financiera</h2></div><div class="kpis">' +
+    return plg('salud', 'Tu salud financiera', 'deudas: carga ' + nl[1], '<div class="kpis">' +
       '<div><span><i style="background:var(--' + (P.L < 0 ? 'neg' : 'pos') + ')"></i>Margen</span><b class="' + (P.L < 0 ? 'neg' : '') + '">' + din0(P.L) + '</b><span class="dl ' + (P.L < 0 ? 'm' : 'n') + '">' + Math.round(mp) + ' % del ingreso</span></div>' +
       '<div><span><i style="background:var(--' + nl[2] + ')"></i>Deudas</span><b>' + Math.round(P.carga) + ' %</b><span class="dl ' + (nl[0] === 'v' ? 'b' : nl[0] === 'a' ? 'avi' : 'm') + '">carga ' + nl[1] + '</span></div>' +
       '<div><span><i style="background:var(--k6)"></i>Fondo</span><b>' + P.fondoMeses.toFixed(1) + '</b><span class="dl n">meses de ' + P.cfg.mesesFondo + '</span></div></div>' +
       '<p class="nota" style="margin:12px 0 0">Margen: lo que te queda después de tus gastos y pagos. Carga: parte de tu ingreso que se va en pagos mínimos de deudas (sana: menos de 20 %).' +
-      (P.interes > 0.5 ? ' Tus deudas te cuestan unos <b class="num">' + din0(P.interes) + '</b> al mes en intereses' + (P.tasasEst ? ', con tasas estimadas: <button class="lnk" data-a="planCfg">corrígelas</button>' : '') + '.' : '') + '</p></section>';
+      (P.interes > 0.5 ? ' Tus deudas te cuestan unos <b class="num">' + din0(P.interes) + '</b> al mes en intereses' + (P.tasasEst ? ', con tasas estimadas: <button class="lnk" data-a="planCfg">corrígelas</button>' : '') + '.' : '') + '</p>');
   }
   function rutaHTML(P) {
     var i = P.fase === 'datos' ? -1 : FASES[P.fase][0], li = [];
@@ -3764,7 +3781,7 @@ if (typeof module !== 'undefined') module.exports = M;
     var mt = P.metas.filter(function (x) { return x.est !== 'lograda'; });
     li.push(paso(4, 'Metas e inversión', (mt.length ? '' : 'Agrega tus metas para incluirlas en tu ruta.') + (P.mesCrecer && P.mesCrecer.inv > 0.5 ? (mt.length ? '' : ' ') + 'Al llegar aquí podrás invertir unos ' + din0(P.mesCrecer.inv) + ' al mes.' : ''),
       mt.length ? '<ul>' + mt.map(function (x) { return '<li><span>' + esc(x.m.nombre) + ' <small class="gr">' + din0(x.obj) + '</small></span><b class="' + (x.est === 'viable' ? 'pos' : x.est === 'inviable' ? 'neg' : 'avi') + '">' + (x.finYm ? cuando(x.finYm) : 'no alcanza') + '</b></li>'; }).join('') + '</ul>' : ''));
-    return '<section class="tarj"><div class="cab"><h2>Tu ruta</h2><span class="gr" style="font-size:12px">fechas estimadas</span></div><ol class="ruta">' + li.join('') + '</ol></section>';
+    return plg('ruta', 'Tu ruta', dl.length && P.libreYm ? 'sin deudas caras en ' + mesCorto(P.libreYm) : i >= 0 ? 'paso ' + (i + 1) + ' de 5' : '', '<p class="nota" style="margin:0 0 10px">Fechas estimadas</p><ol class="ruta">' + li.join('') + '</ol>');
   }
   function fuenteTxt(d, tipo) {
     if (d.src === 'fijos') return tipo === 'ing' ? 'de tus ingresos fijos' : 'de tus gastos fijos';
@@ -3776,7 +3793,7 @@ if (typeof module !== 'undefined') module.exports = M;
   function datosHTML(P) {
     var c = P.cfg, tu = 'lo escribiste tú';
     function fila(t, v, s, cl) { return '<div class="dato"><span>' + t + '<small>' + s + '</small></span><b' + (cl ? ' class="' + cl + '"' : '') + '>' + din0(v) + '</b></div>'; }
-    return '<section class="tarj"><div class="cab"><h2>Datos de tu plan</h2><button class="lnk" data-a="planCfg">Ajustar</button></div><div class="dz">' +
+    return plg('datos', 'Datos de tu plan', '', '<div class="cab"><span class="gr" style="font-size:12.5px">Con esto se calcula todo</span><button class="lnk" data-a="planCfg">Ajustar</button></div><div class="dz">' +
       fila('Ingreso mensual', P.I, c.ingreso === null ? fuenteTxt(P.dI, 'ing') : tu, P.I > 0 ? '' : 'neg') +
       fila('Gastos fijos', P.F, c.fijos === null ? fuenteTxt(P.dF, 'gas') : tu) +
       fila('Gasto variable', P.V, c.variables === null ? fuenteTxt(P.dV) + (P.noReg > 0.5 ? '; incluye ' + din0(P.noReg) + ' al mes que no registraste' : '') : tu) +
@@ -3784,7 +3801,7 @@ if (typeof module !== 'undefined') module.exports = M;
       fila('Dinero en tus cuentas', P.dinero, 'efectivo y débito, hoy') +
       fila('Deudas', P.deudaTot, P.deudas.length ? 'tarjetas, préstamos y compras a meses' : 'sin deudas') + '</div>' +
       '<div class="ritmo">' + badge('refresh', P.verif.viejo ? 'var(--aviso)' : 'var(--pos)', 's') + '<p>' + textoVerif(P.verif) + '</p><button class="btn sec2 chico" data-a="saldos">Actualizar</button></div>' +
-      '<p class="nota" style="margin:10px 0 0">No necesitas registrar cada gasto: con tus saldos reales la app calcula lo que no registraste y el plan se recalcula solo.</p></section>';
+      '<p class="nota" style="margin:10px 0 0">No necesitas registrar cada gasto: con tus saldos reales la app calcula lo que no registraste y el plan se recalcula solo.</p>');
   }
   function vMiPlan(P) {
     var H = guiaPlan(P), fi = infoFase(P), A = '', B = '';
@@ -3794,8 +3811,7 @@ if (typeof module !== 'undefined') module.exports = M;
       (P.fase === 'datos' ? '<div class="btns"><button class="btn" data-a="planCfg">Escribir mi ingreso</button></div>' : '') + '</section>';
     if (P.fase === 'datos') return H + A;
     A += '<section class="tarj"><div class="cab"><h2>Qué hacer</h2><span class="gr" style="font-size:12px">cada mes desde ' + MESL[+P.ym0.slice(5) - 1] + '</span></div><div class="accs">' + accionesPlan(P).map(filaAcc).join('') + '</div></section>';
-    A += repartoHTML(P);
-    B += indicadores(P) + rutaHTML(P) + datosHTML(P);
+    B += rutaHTML(P) + repartoHTML(P) + indicadores(P) + datosHTML(P);
     return H + '<div class="cols"><div class="col">' + A + '</div><div class="col">' + B + '</div></div>' +
       '<p class="nota legal">Orientación general calculada con tus datos; no sustituye la asesoría de un profesional. Tasas y rendimientos son estimados.</p>';
   }
@@ -4109,14 +4125,15 @@ if (typeof module !== 'undefined') module.exports = M;
     if (!NOMV[ui.vista]) ui.vista = 'inicio';
     $('#titulo').textContent = ui.vista === 'plan' ? NOMT_PLAN[ui.plan.tab] || NOMV.plan : NOMV[ui.vista];
     document.querySelectorAll('#nav button').forEach(function (b) { b.classList.toggle('on', b.dataset.v === ui.vista); b.setAttribute('aria-current', b.dataset.v === ui.vista ? 'page' : 'false'); });
+    $('#engrane').classList.toggle('on', ui.vista === 'ajustes'); $('#engrane').setAttribute('aria-current', ui.vista === 'ajustes' ? 'page' : 'false');
     document.body.classList.toggle('en-registro', ui.vista === 'registrar');
     $('#vista').setAttribute('data-v', ui.vista);
     var html;
-    try { html = { inicio: vInicio, registrar: vRegistrar, movs: vMovs, plan: vPlan, analisis: vAnalisis, cuentas: vCuentas }[ui.vista](); recuerdaVista(); }
+    try { html = { inicio: vInicio, registrar: vRegistrar, movs: vMovs, plan: vPlan, cuentas: vCuentas, ajustes: vAjustes }[ui.vista](); recuerdaVista(); }
     catch (e) { // un dato raro no debe dejar la app en blanco: se avisa y el resto de pantallas sigue funcionando
       if (window.console) console.error(e);
-      html = '<div class="tarj"><h2>No se pudo mostrar esta pantalla</h2><p class="nota">Tus datos siguen guardados en este dispositivo. Prueba otra pantalla o descarga un respaldo desde Cuentas › Respaldo.</p><p class="nota num">' + esc(e && e.message || e) + '</p>' +
-        '<div class="btns"><button class="btn sec2" data-a="ir" data-v="' + (ui.vista === 'cuentas' ? 'inicio' : 'cuentas') + '">Ir a ' + (ui.vista === 'cuentas' ? 'Inicio' : 'Cuentas') + '</button></div></div>';
+      html = '<div class="tarj"><h2>No se pudo mostrar esta pantalla</h2><p class="nota">Tus datos siguen guardados en este dispositivo. Prueba otra pantalla o descarga un respaldo desde Ajustes › Respaldo.</p><p class="nota num">' + esc(e && e.message || e) + '</p>' +
+        '<div class="btns"><button class="btn sec2" data-a="ir" data-v="' + (ui.vista === 'ajustes' ? 'inicio' : 'ajustes') + '">Ir a ' + (ui.vista === 'ajustes' ? 'Inicio' : 'Ajustes') + '</button></div></div>';
     }
     var fo = document.activeElement; if (!fo || !fo.dataset || !fo.dataset.a || !$('#vista').contains(fo)) fo = null;
     $('#vista').innerHTML = html; if (fo) enfoca(fo);
@@ -4308,7 +4325,7 @@ if (typeof module !== 'undefined') module.exports = M;
     var p = propuestaAv(a), H = CIERRA + '<h2>' + esc(tituloAv(a)) + '</h2><p class="sub">' + (a.monto ? '<b class="num">' + din(a.monto) + '</b>, ' : '') + esc(a.estado === 'no_reconocido' ? a.banco : nomClaveAv(claveAv(a))) + ', ' + fch(a.fecha) + (a.hora ? ' a las ' + esc(a.hora) : '') + '. Llegó por ' + (a.via === 'sms' ? 'SMS' : 'correo') + '.</p>';
     var quita = '<button class="btn pel" data-a="avisoNo" data-id="' + esc(id) + '">Descartar aviso</button>';
     if (p.k === 'cuenta') {
-      return abrir(H + '<div class="fav" data-id="' + esc(id) + '">' + campo('¿Qué cuenta es «' + esc(nomClaveAv(claveAv(a))) + '»?', selCtaAv(a, ''), 'Se recuerda para los siguientes avisos. Puedes cambiarla en Cuentas › Avisos de tus bancos.') + '<div class="btns"><button class="btn" data-a="avisoCta">Continuar</button>' + quita + '</div></div>');
+      return abrir(H + '<div class="fav" data-id="' + esc(id) + '">' + campo('¿Qué cuenta es «' + esc(nomClaveAv(claveAv(a))) + '»?', selCtaAv(a, ''), 'Se recuerda para los siguientes avisos. Puedes cambiarla en Ajustes › Avisos de tus bancos.') + '<div class="btns"><button class="btn" data-a="avisoCta">Continuar</button>' + quita + '</div></div>');
     }
     if (p.k === 'interno') return abrir(H + '<div class="calc">Salió y entró en cuentas que llevas juntas como <b>' + nomId(ctaAv(a)) + '</b>. No cambia tu saldo.</div><div class="btns"><button class="btn" data-a="avisoOk" data-id="' + esc(id) + '">Entendido, quitar</button></div>');
     var b = ui.borrH = borrAv(a), F = '<div class="fm" data-b="av" data-id="' + esc(id) + '"><div class="fmc">' + formMov(b) + '</div><div class="btns"><button class="btn" data-a="guardarMov">Registrar</button>' + quita + '</div></div>';
@@ -4358,6 +4375,7 @@ if (typeof module !== 'undefined') module.exports = M;
     ir: function (el) {
       var v = el.dataset.v;
       if (v === 'pagos') { v = 'movs'; ui.movs.tab = 'prox'; }
+      if (v === 'analisis') { v = 'movs'; ui.movs.tab = 'an'; }
       if (v === 'pres') { v = 'plan'; ui.plan.tab = 'pres'; ui.pres.mes = M.hoy().slice(0, 7); }
       else if (v === 'plan') ui.plan.tab = el.dataset.t || (el.closest('#nav') ? 'plan' : ui.plan.tab);
       ui.vista = v; cerrar(); if (v === 'registrar' && !conBorrador(ui.borr)) ui.borr = borrNuevo(ui.borr ? ui.borr.tipo : 'gasto', ui.borr); pintar(); window.scrollTo(0, 0);
@@ -4655,7 +4673,7 @@ if (typeof module !== 'undefined') module.exports = M;
     },
     movsTab: function (el) { ui.movs.tab = el.dataset.v; pintar(); },
     limpiaFiltros: function () { ui.movs.tipo = ''; ui.movs.cta = ''; ui.movs.cat = ''; ui.movs.est = 'confirmado'; ui.movs.q = ''; pintar(); },
-    anPer: function (el) { var v = el.dataset.v; if (v === 'rango' && ui.an.per !== 'rango') { var p = periodoA(ui.an.per, ui.an.ref); ui.an.desde = p.desde; ui.an.hasta = p.hasta > M.hoy() ? M.hoy() : p.hasta; } ui.an.per = v; pintar(); },
+    anPer: function (el) { var v = el.value; if (v === 'rango' && ui.an.per !== 'rango') { var p = periodoA(ui.an.per, ui.an.ref); ui.an.desde = p.desde; ui.an.hasta = p.hasta > M.hoy() ? M.hoy() : p.hasta; } ui.an.per = v; pintar(); },
     anNav: function (el) { ui.an.ref = moverA(ui.an.per, ui.an.ref, +el.dataset.d); pintar(); },
     anIr: function (el) { if (el.dataset.m) ui.an.per = 'mes'; ui.an.ref = el.dataset.v; var y = window.scrollY; pintar(); window.scrollTo(0, y); },
     anCatSel: function (el) { ui.an.cat = el.dataset.v; pintar(); window.scrollTo(0, 0); },
@@ -4700,7 +4718,7 @@ if (typeof module !== 'undefined') module.exports = M;
     var sm = e.target.closest ? e.target.closest('summary') : null;
     if (sm) { // recordar qué desplegables abrió o cerró la persona
       var dt = sm.parentNode;
-      setTimeout(function () { if (dt.classList.contains('mesg')) ui.pagos.ab[dt.dataset.k] = dt.open; else if (dt.dataset.k === 'filt') ui.movs.fab = dt.open; else if (dt.dataset.k === 'anf') ui.an.fab = dt.open; }, 0);
+      setTimeout(function () { if (dt.classList.contains('sfm') && dt.dataset.k) (ui.plan.ab = ui.plan.ab || {})[dt.dataset.k] = dt.open; else if (dt.classList.contains('mesg')) ui.pagos.ab[dt.dataset.k] = dt.open; else if (dt.dataset.k === 'filt') ui.movs.fab = dt.open; else if (dt.dataset.k === 'anf') ui.an.fab = dt.open; }, 0);
     }
     var el = e.target.closest ? e.target.closest('[data-a]') : null;
     if (!el) { if (e.target.classList && e.target.classList.contains('fondo')) salir(); return; }
@@ -4743,6 +4761,7 @@ if (typeof module !== 'undefined') module.exports = M;
     else if (t.dataset.c === 'fcta') { ui.movs.cta = t.value; pintar(); }
     else if (t.dataset.c === 'fcat') { ui.movs.cat = t.value; pintar(); }
     else if (t.dataset.c === 'ftip') { ui.movs.tipo = t.value; pintar(); }
+    else if (t.dataset.c === 'anPer') acc.anPer(t);
     else if (t.dataset.c === 'anCta') { ui.an.cta = t.value; pintar(); }
     else if (t.dataset.c === 'anCat') { ui.an.cat = t.value; pintar(); }
     else if (t.dataset.c === 'anDesde' || t.dataset.c === 'anHasta') { var dv = t.value; if (!dv) return; if (t.dataset.c === 'anDesde') ui.an.desde = dv; else ui.an.hasta = dv; if (ui.an.desde > ui.an.hasta) { var tm = ui.an.desde; ui.an.desde = ui.an.hasta; ui.an.hasta = tm; } pintar(); }
